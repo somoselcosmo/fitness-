@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { GRUPOS_EN_ORDEN } from '../datos/alimentos';
 import { entero } from '../lib/formato';
 import { buscar, COMIDAS, crearRegistro, nombreComida, nutrientesDe, sumar } from '../lib/nutricion';
 import { useCapa } from '../lib/useCapa';
@@ -28,13 +29,16 @@ export default function Agregar(props: Props) {
   const [texto, setTexto] = useState('');
   const [elegido, setElegido] = useState<Alimento | null>(null);
   const [creando, setCreando] = useState(false);
+  /** Qué se ve debajo del buscador: 'todos', 'recientes' o el nombre de un grupo. */
+  const [filtro, setFiltro] = useState('todos');
+  const listaRef = useRef<HTMLDivElement>(null);
   useCapa(true, alCerrar);
 
   // Los últimos alimentos usados (sin repetir), para registrar más rápido.
   const recientes = useMemo(() => {
     const vistos = new Set<string>();
     const lista: Alimento[] = [];
-    for (let i = registros.length - 1; i >= 0 && lista.length < 8; i--) {
+    for (let i = registros.length - 1; i >= 0 && lista.length < 15; i--) {
       const id = registros[i].alimentoId;
       if (vistos.has(id)) continue;
       vistos.add(id);
@@ -47,11 +51,27 @@ export default function Agregar(props: Props) {
   const resultados = useMemo(() => buscar(alimentos, texto), [alimentos, texto]);
   const buscando = texto.trim().length > 0;
 
+  // Grupos en el orden de GRUPOS_EN_ORDEN (los platos típicos arriba); un grupo nuevo va al final.
   const grupos = useMemo(() => {
     const m = new Map<string, Alimento[]>();
     for (const a of alimentos) m.set(a.categoria, [...(m.get(a.categoria) ?? []), a]);
-    return [...m.entries()];
+    const lugar = (g: string) => (GRUPOS_EN_ORDEN.indexOf(g) + 1 || GRUPOS_EN_ORDEN.length + 1);
+    return [...m.entries()].sort(([a], [b]) => lugar(a) - lugar(b));
   }, [alimentos]);
+
+  const filtros = [
+    { id: 'todos', nombre: 'Todos' },
+    ...(recientes.length > 0 ? [{ id: 'recientes', nombre: 'Recientes' }] : []),
+    ...grupos.map(([g]) => ({ id: g, nombre: g })),
+  ];
+  // Si el filtro ya no existe (por ejemplo, borraste tu último alimento propio), vuelve a «Todos».
+  const filtroActual = filtros.some((f) => f.id === filtro) ? filtro : 'todos';
+
+  const elegirFiltro = (id: string, boton: HTMLElement) => {
+    setFiltro(id);
+    listaRef.current?.scrollTo({ top: 0 });
+    boton.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+  };
 
   const enEstaComida = registros.filter((r) => r.fecha === fecha && r.comida === comida);
   const totalComida = sumar(enEstaComida).kcal;
@@ -122,9 +142,24 @@ export default function Agregar(props: Props) {
             </button>
           )}
         </div>
+        {!buscando && (
+          <div className="filtros" role="radiogroup" aria-label="Mostrar">
+            {filtros.map((f) => (
+              <button
+                key={f.id}
+                role="radio"
+                aria-checked={filtroActual === f.id}
+                className={`filtro ${filtroActual === f.id ? 'activa' : ''}`}
+                onClick={(e) => elegirFiltro(f.id, e.currentTarget)}
+              >
+                {f.nombre}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
-      <div className="agregar-lista">
+      <div className="agregar-lista" ref={listaRef}>
         {buscando ? (
           resultados.length > 0 ? (
             <ul>{resultados.map((a) => fila(a))}</ul>
@@ -135,21 +170,17 @@ export default function Agregar(props: Props) {
               </p>
             </div>
           )
+        ) : filtroActual === 'todos' ? (
+          grupos.map(([categoria, lista]) => (
+            <section key={categoria}>
+              <h2>{categoria}</h2>
+              <ul>{lista.map((a) => fila(a))}</ul>
+            </section>
+          ))
+        ) : filtroActual === 'recientes' ? (
+          <ul>{recientes.map((a) => fila(a, `reciente-${a.id}`))}</ul>
         ) : (
-          <>
-            {recientes.length > 0 && (
-              <section>
-                <h2>Usados hace poco</h2>
-                <ul>{recientes.map((a) => fila(a, `reciente-${a.id}`))}</ul>
-              </section>
-            )}
-            {grupos.map(([categoria, lista]) => (
-              <section key={categoria}>
-                <h2>{categoria}</h2>
-                <ul>{lista.map((a) => fila(a))}</ul>
-              </section>
-            ))}
-          </>
+          <ul>{(grupos.find(([g]) => g === filtroActual)?.[1] ?? []).map((a) => fila(a))}</ul>
         )}
         <button className="boton-secundario crear" onClick={() => setCreando(true)}>
           <Icono nombre="mas" tamano={20} />

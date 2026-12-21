@@ -1139,6 +1139,43 @@ svg {
   display: none;
 }
 
+/* Filtros debajo del buscador: pestañas con raya, para no confundirlas con las comidas. */
+.filtros {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: -4px -16px -12px;
+  padding: 0 10px;
+  /* Se desvanece a la derecha: se nota que hay más filtros. */
+  mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+}
+
+.filtros::-webkit-scrollbar {
+  display: none;
+}
+
+.filtro {
+  flex: none;
+  min-height: 44px;
+  padding: 0 10px;
+  border-bottom: 3px solid transparent;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--suave);
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.filtro:last-child {
+  margin-right: 24px;
+}
+
+.filtro.activa {
+  color: var(--principal-texto);
+  border-bottom-color: var(--principal);
+}
+
 .agregar-lista {
   flex: 1;
   overflow-y: auto;

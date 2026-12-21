@@ -1,4 +1,4 @@
-# Pulido antes de publicar la etapa 2 (versiones 0.3.0 a 0.4.1)
+# Pulido antes de publicar la etapa 2 (versiones 0.3.0 a 0.4.2)
 
 Pedido: "pulir bastantes cosas" antes de subir. El teclado tapaba el botón de
 continuar, la fecha de nacimiento era incómoda y algunas pantallas se veían muy
@@ -23,8 +23,8 @@ básicas.
 - Cada comida muestra su parte de la meta ("400 de 533 kcal") y sus macros.
 - **Copiar del día anterior** en cada comida.
 - **Deshacer** después de agregar, quitar o copiar.
-- Agregar alimento: "Usados hace poco", agregar con un toque y crear un alimento
-  si no aparece en la búsqueda.
+- Agregar alimento: filtros debajo del buscador (desde la versión 0.4.2), agregar
+  con un toque y crear un alimento si no aparece en la búsqueda.
 - Detalle del alimento: porciones caseras o gramos, cantidades rápidas (½, 1, 1½, 2),
   cuánto aporta y qué parte de la meta del día es.
 - **Progreso**: promedio, días anotados, racha, gráfica de 7 días con la meta y
@@ -61,8 +61,25 @@ básicas.
 - Maní y frutos secos: maní tostado, mantequilla de maní y almendras. Dan muchas
   calorías en poco espacio, útiles para subir de peso.
 
+## Filtros en Agregar alimento (versión 0.4.2)
+Pedido: para llegar a la bandeja paisa había que bajar mucho o escribir, y no
+siempre se quieren ver los alimentos usados hace poco.
+- Debajo del buscador hay una fila de filtros que se desliza de lado: **Todos**,
+  **Recientes**, **Creados por ti** (si has creado alguno) y uno por grupo
+  (Platos típicos; Carnes, huevos y pescado; Cereales y panes…).
+- Tocar un filtro muestra solo esos alimentos, desde arriba.
+- «Todos» ya no pone los recientes arriba: para eso está «Recientes» (hasta 15
+  alimentos, el último usado primero). Cada vez que abres Agregar empieza en «Todos».
+- Orden nuevo de los grupos: primero lo que más se busca (platos típicos, carnes,
+  cereales, granos…) y los suplementos al final.
+- Los filtros se ven como pestañas con una raya debajo, para no confundirlos con
+  los botones de Desayuno, Almuerzo, Cena y Snacks.
+- Al escribir en el buscador se esconden y se busca en todos los alimentos; al
+  borrar la búsqueda vuelve el filtro que estaba.
+
 ## Cómo se probó
-- Pruebas automáticas de los cálculos, los logos y los alimentos nuevos (30 pruebas).
+- Pruebas automáticas de los cálculos, los logos, los alimentos nuevos y el orden
+  de los grupos (31 pruebas).
 - Recorrido completo en un celular simulado (tamaño Pixel 7), en modo claro y
   oscuro, incluyendo el teclado abierto.
 

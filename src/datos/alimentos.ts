@@ -38,6 +38,12 @@ const TIP = 'Platos típicos';
 const SUP = 'Suplementos';
 const SEC = 'Maní y frutos secos';
 
+/** Grupo de los alimentos que creas tú. */
+export const CREADOS_POR_TI = 'Creados por ti';
+
+/** Orden de los grupos en «Agregar alimento»: primero lo que más se busca. */
+export const GRUPOS_EN_ORDEN = [CREADOS_POR_TI, TIP, PRO, CER, GRA, TUB, LAC, FRU, VER, BEB, GRS, SEC, SUP];
+
 export const ALIMENTOS: Alimento[] = [
   // Cereales y panes
   a('arroz-blanco', 'Arroz blanco cocido', CER, 130, 2.7, 28, 0.3, [['taza', 160], ['media taza', 80], ['cucharada', 15]]),

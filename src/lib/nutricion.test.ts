@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALIMENTOS } from '../datos/alimentos';
+import { ALIMENTOS, GRUPOS_EN_ORDEN } from '../datos/alimentos';
 import { buscar, crearRegistro, gramosDe, normalizar, sumar } from './nutricion';
 import { sumarDias, aISO } from './fechas';
 
@@ -8,6 +8,10 @@ const arepa = ALIMENTOS.find((a) => a.id === 'arepa-blanca')!;
 describe('base de alimentos', () => {
   it('ids únicos', () => {
     expect(new Set(ALIMENTOS.map((a) => a.id)).size).toBe(ALIMENTOS.length);
+  });
+  it('cada grupo tiene su lugar en los filtros de Agregar', () => {
+    const sinLugar = [...new Set(ALIMENTOS.map((a) => a.categoria))].filter((g) => !GRUPOS_EN_ORDEN.includes(g));
+    expect(sinLugar).toEqual([]);
   });
   it('cada alimento tiene al menos una porción', () => {
     for (const a of ALIMENTOS) expect(a.porciones.length, a.nombre).toBeGreaterThan(0);

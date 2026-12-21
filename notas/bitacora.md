@@ -22,3 +22,4 @@
 | 2026-12-21 | La pregunta de actividad pasa a ser **«¿Cuánto ejercicio vas a hacer?»**: cuenta el ejercicio que se piensa hacer, aunque todavía no se haya empezado (versión 0.4.1). En Ajustes se llama «Ejercicio». |
 | 2026-12-21 | En la primera pantalla se puede **«Restaurar una copia»** sin crear el perfil antes (útil al reinstalar o al cambiar de celular). Versión 0.4.1. |
 | 2026-12-21 | Alimentos nuevos (versión 0.4.1): proteína en polvo (whey), batido de proteína con leche, creatina, maní, mantequilla de maní y almendras. |
+| 2026-12-21 | Agregar alimento tiene **filtros debajo del buscador**: Todos, Recientes, Creados por ti y un filtro por grupo. «Todos» ya no pone los recientes arriba y los platos típicos van primero (versión 0.4.2). |

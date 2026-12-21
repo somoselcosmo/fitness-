@@ -4,6 +4,7 @@
 - En "Hoy", cada comida (desayuno, almuerzo, cena, snacks) tiene un botón **+**.
 - **Buscador** sin importar tildes ni mayúsculas ("chocolo" encuentra "chócolo").
 - Lista por categorías y **recientes** (los últimos alimentos usados) para registrar rápido.
+  Desde la versión 0.4.2 se eligen con filtros debajo del buscador.
 - Al elegir un alimento: **porción casera** (ej. "arepa mediana (60 g)") o **gramos**,
   cantidad con botones − / +, y vista previa de calorías y macros.
 - Se pueden agregar varios alimentos seguidos; "← Listo" vuelve a Hoy.

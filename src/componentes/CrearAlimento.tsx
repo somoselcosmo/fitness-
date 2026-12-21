@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CREADOS_POR_TI } from '../datos/alimentos';
 import { entero } from '../lib/formato';
 import { nuevoId } from '../lib/nutricion';
 import type { Alimento } from '../lib/tipos';
@@ -43,7 +44,7 @@ export default function CrearAlimento({ nombreInicial = '', alGuardar, alCerrar 
     alGuardar({
       id: `propio-${nuevoId()}`,
       nombre: v.nombre.trim(),
-      categoria: 'Creados por ti',
+      categoria: CREADOS_POR_TI,
       propio: true,
       kcal: kcal * f,
       proteinas: num(v.proteinas || '0') * f,

@@ -70,7 +70,7 @@ números grandes en la más gruesa.
 ## Pantallas
 1. **Bienvenida**: un paso por pregunta, barra de avance y botón fijo abajo.
 2. **Hoy**: semana para elegir el día, medidor aguacate, macros y las comidas.
-3. **Agregar alimento**: buscador, usados hace poco, agregar con un toque.
+3. **Agregar alimento**: buscador, filtros (Todos, Recientes, Platos típicos y los demás grupos), agregar con un toque.
 4. **Detalle de alimento**: porciones caseras o gramos, cantidades rápidas y lo que aporta.
 5. **Progreso**: promedio, días anotados, racha, gráfica de 7 días y macros.
 6. **Ajustes**: perfil, meta, apariencia, logo, copias de seguridad.
