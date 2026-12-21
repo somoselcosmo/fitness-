@@ -18,3 +18,4 @@
 | 2026-12-21 | Etapa 2 programada: diario de comidas con ~100 alimentos colombianos (valores aproximados, por revisar con el ICBF). Sin botón "+" flotante: cada comida tiene el suyo. |
 | 2026-12-21 | Pulido antes de publicar la etapa 2 (versión 0.3.0): el teclado ya no tapa los botones, ruedas para fecha, altura y peso, diseño nuevo con medidor aguacate y letra Nunito, Progreso con gráfica, deshacer y gesto atrás. Colores de macros nuevos (frambuesa, maíz, índigo). |
 | 2026-12-21 | Logo: se propusieron tres opciones nuevas; falta elegir. |
+| 2026-12-21 | Logo: **se escoge en Ajustes** entre Clásico (el de fábrica), Línea y Con hoja (versión 0.4.0). El ícono del celular cambia al volver a instalar la app. |

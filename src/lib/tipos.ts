@@ -2,6 +2,8 @@ export type Sexo = 'hombre' | 'mujer';
 export type Actividad = 'sedentario' | 'ligero' | 'moderado' | 'activo' | 'muy_activo';
 export type Objetivo = 'bajar' | 'mantener' | 'subir';
 export type Tema = 'sistema' | 'claro' | 'oscuro';
+/** Logos que se pueden escoger en Ajustes (sus íconos están en public/logos/). */
+export type Logo = 'clasico' | 'linea' | 'hoja';
 
 export interface Perfil {
   nombre: string;

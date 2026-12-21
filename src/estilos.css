@@ -1995,6 +1995,143 @@ button.fila:active {
   margin: 8px 0 4px;
 }
 
+/* Logo: tres opciones con el ícono tal como se ve en el celular. */
+
+.logos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 14px 8px 10px;
+}
+
+.logo-opcion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 4px 8px;
+  border-radius: 16px;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--suave);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.logo-opcion:active {
+  background: var(--pulpa-suave);
+}
+
+.logo-opcion[aria-checked='true'] {
+  color: var(--principal-texto);
+  font-weight: 800;
+}
+
+.logo-imagen {
+  position: relative;
+  display: block;
+}
+
+.logo-imagen img,
+.acerca img {
+  display: block;
+  border-radius: 22%;
+  box-shadow: 0 0 0 1px var(--linea);
+}
+
+.logo-imagen img {
+  width: 64px;
+  height: 64px;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.logo-opcion:active .logo-imagen img {
+  transform: scale(0.95);
+}
+
+.logo-opcion[aria-checked='true'] .logo-imagen img {
+  box-shadow: 0 0 0 3px var(--tarjeta), 0 0 0 6px var(--principal);
+}
+
+.logo-marca {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--principal);
+  color: var(--sobre-principal);
+  box-shadow: 0 0 0 2px var(--tarjeta);
+  animation: balanceo 0.2s ease;
+}
+
+.acerca {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--tarjeta);
+  border: 1px solid var(--linea);
+  border-radius: 20px;
+}
+
+.acerca img {
+  width: 48px;
+  height: 48px;
+}
+
+.acerca p {
+  display: flex;
+  flex-direction: column;
+}
+
+.acerca strong {
+  font-size: 1.0625rem;
+  font-weight: 800;
+}
+
+.acerca span {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--suave);
+}
+
+/* Pasos para volver a instalar la app con el logo nuevo. */
+
+.pasos-logo {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: paso;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pasos-logo li {
+  counter-increment: paso;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.pasos-logo li::before {
+  content: counter(paso);
+  width: 28px;
+  height: 28px;
+  margin-top: -3px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pulpa);
+  color: var(--principal-texto);
+  font-size: 0.9375rem;
+  font-weight: 800;
+}
+
 /* ---------- Progreso ---------- */
 
 .cifras {

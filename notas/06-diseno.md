@@ -64,6 +64,7 @@ números grandes en la más gruesa.
 - El gesto **atrás** de Android cierra lo que está abierto, no la app.
 - Textos claros, en frases normales (sin MAYÚSCULAS en las etiquetas).
 - **Modo claro y oscuro**: por defecto sigue el del celular; se puede cambiar en Ajustes.
+- **Logo a elección**: Clásico (de fábrica), Línea o Con hoja, en Ajustes.
 - Si el celular tiene "reducir movimiento", las animaciones se apagan.
 
 ## Pantallas
@@ -72,7 +73,7 @@ números grandes en la más gruesa.
 3. **Agregar alimento**: buscador, usados hace poco, agregar con un toque.
 4. **Detalle de alimento**: porciones caseras o gramos, cantidades rápidas y lo que aporta.
 5. **Progreso**: promedio, días anotados, racha, gráfica de 7 días y macros.
-6. **Ajustes**: perfil, meta, apariencia, copias de seguridad.
+6. **Ajustes**: perfil, meta, apariencia, logo, copias de seguridad.
 
 Navegación: barra inferior con *Hoy, Progreso y Ajustes*. Cada comida tiene su
 propio botón "+" (se probó un "+" flotante, pero tapaba las calorías al bajar).

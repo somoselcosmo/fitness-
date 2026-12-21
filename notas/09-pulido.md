@@ -1,4 +1,4 @@
-# Pulido antes de publicar la etapa 2 (versión 0.3.0)
+# Pulido antes de publicar la etapa 2 (versiones 0.3.0 y 0.4.0)
 
 Pedido: "pulir bastantes cosas" antes de subir. El teclado tapaba el botón de
 continuar, la fecha de nacimiento era incómoda y algunas pantallas se veían muy
@@ -34,10 +34,18 @@ básicas.
 - El gesto **atrás** del celular cierra la ventana abierta o vuelve a Hoy, en vez
   de cerrar la app.
 
+## Logo (versión 0.4.0)
+- En **Ajustes → Logo** se escoge entre Clásico (el de fábrica), Línea y Con hoja.
+- Dentro de la app cambia al instante. El ícono de la pantalla de inicio cambia
+  cuando se vuelve a instalar la app; la opción «Cambiar el ícono del celular»
+  explica los pasos y deja guardar una copia antes.
+- Cada logo tiene sus íconos para Android (también la versión que el celular
+  recorta en círculo o gota), iPhone y la pestaña del navegador, en `public/logos/`.
+
 ## Cómo se probó
-- Pruebas automáticas de los cálculos (25 pruebas).
+- Pruebas automáticas de los cálculos y de los logos (27 pruebas).
 - Recorrido completo en un celular simulado (tamaño Pixel 7), en modo claro y
   oscuro, incluyendo el teclado abierto.
 
 ## Pendiente
-- **Logo nuevo**: hay tres opciones; falta elegir una para ponerla como ícono.
+- Probar en el celular que, al volver a instalar la app, quede el logo elegido.
