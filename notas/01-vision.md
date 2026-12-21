@@ -19,6 +19,9 @@ Una app personal para **comer mejor y cuidar el cuerpo**, sin pagar una suscripc
 - Registrar una comida me toma menos de 30 segundos.
 - Puedo ver mi progreso semanal de un vistazo.
 
+## Dónde se usa
+- **Solo en el celular.** Todo el diseño pensado para una mano y pantalla pequeña.
+
 ## Lo que NO es (por ahora)
 - No es una app para vender ni publicar en tiendas (al menos al principio).
 - No reemplaza a un nutricionista: da estimaciones, no diagnósticos.
