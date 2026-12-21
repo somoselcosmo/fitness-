@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { calcularMeta } from '../lib/calculos';
+import { hoyISO } from '../lib/fechas';
 import type { Actividad, Objetivo, Perfil, Sexo } from '../lib/tipos';
 import { ACTIVIDADES, OBJETIVOS, formatoNumero } from './textos';
 
@@ -32,7 +33,7 @@ export default function Bienvenida({ alTerminar }: Props) {
 
   const altura = Number(b.alturaCm);
   const peso = Number(b.pesoKg.replace(',', '.'));
-  const hoy = new Date().toISOString().slice(0, 10);
+  const hoy = hoyISO();
 
   const valido: Record<(typeof PASOS)[number], boolean> = {
     inicio: true,

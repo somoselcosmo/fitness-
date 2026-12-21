@@ -18,6 +18,7 @@ claras y las decisiones abiertas estén cerradas, pasamos a programar.
 | [05-alimentos-colombia.md](05-alimentos-colombia.md) | Alimentos y platos colombianos/paisas que debe traer la app |
 | [06-diseno.md](06-diseno.md) | Estilo visual: colores, tipografía, pantallas |
 | [07-etapa-1.md](07-etapa-1.md) | Detalle de la primera etapa: perfil, meta y pantalla Hoy |
+| [08-etapa-2.md](08-etapa-2.md) | Etapa 2: diario de comidas |
 | [bitacora.md](bitacora.md) | Registro de lo que vamos decidiendo, con fecha |
 
 ## Cómo trabajamos

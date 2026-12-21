@@ -24,3 +24,45 @@ export interface Meta {
   grasasG: number;
   carbohidratosG: number;
 }
+
+export interface Porcion {
+  nombre: string;
+  gramos: number;
+}
+
+/** Valores nutricionales por 100 g. */
+export interface Alimento {
+  id: string;
+  nombre: string;
+  categoria: string;
+  kcal: number;
+  proteinas: number;
+  carbohidratos: number;
+  grasas: number;
+  porciones: Porcion[];
+  /** true si lo creó la persona */
+  propio?: boolean;
+}
+
+export type Comida = 'desayuno' | 'almuerzo' | 'cena' | 'snacks';
+
+export interface Nutrientes {
+  kcal: number;
+  proteinas: number;
+  carbohidratos: number;
+  grasas: number;
+}
+
+/** Un alimento anotado en el diario. Guarda una copia de los valores para que el historial no cambie. */
+export interface Registro extends Nutrientes {
+  id: string;
+  /** AAAA-MM-DD */
+  fecha: string;
+  comida: Comida;
+  alimentoId: string;
+  nombre: string;
+  /** Nombre de la porción, o "g" si se anotó en gramos */
+  porcion: string;
+  cantidad: number;
+  gramos: number;
+}

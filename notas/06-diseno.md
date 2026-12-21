@@ -42,4 +42,4 @@ Colores de los macros (para barras y gráficas):
 4. **Progreso**: peso y gráfica.
 5. **Ajustes**: perfil, respaldo (exportar/importar).
 
-Navegación: barra inferior con *Hoy · Progreso · Ajustes* y un botón grande "+".
+Navegación: barra inferior con *Hoy · Progreso · Ajustes*. Cada comida tiene su propio botón "+" (se probó un "+" flotante, pero tapaba las calorías al bajar).

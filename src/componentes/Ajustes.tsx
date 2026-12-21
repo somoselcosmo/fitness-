@@ -1,17 +1,19 @@
 import { useRef, useState } from 'react';
-import { crearRespaldo, restaurarRespaldo } from '../lib/almacen';
+import { crearRespaldo, restaurarRespaldo, type DatosRestaurados } from '../lib/almacen';
 import { calcularMeta } from '../lib/calculos';
+import { hoyISO } from '../lib/fechas';
 import type { Perfil, Tema } from '../lib/tipos';
 import { ACTIVIDADES, OBJETIVOS, formatoNumero } from './textos';
 
 interface Props {
   perfil: Perfil;
   alCambiarPerfil: (p: Perfil | null) => void;
+  alRestaurar: (d: DatosRestaurados) => void;
   tema: Tema;
   alCambiarTema: (t: Tema) => void;
 }
 
-export default function Ajustes({ perfil, alCambiarPerfil, tema, alCambiarTema }: Props) {
+export default function Ajustes({ perfil, alCambiarPerfil, alRestaurar, tema, alCambiarTema }: Props) {
   const [mensaje, setMensaje] = useState('');
   // Cambia al importar un respaldo para que los campos muestren los datos nuevos.
   const [version, setVersion] = useState(0);
@@ -24,7 +26,7 @@ export default function Ajustes({ perfil, alCambiarPerfil, tema, alCambiarTema }
     const blob = new Blob([JSON.stringify(crearRespaldo(), null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `avocado-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `avocado-respaldo-${hoyISO()}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
     setMensaje('Respaldo descargado.');
@@ -33,8 +35,7 @@ export default function Ajustes({ perfil, alCambiarPerfil, tema, alCambiarTema }
   const importar = async (f?: File) => {
     if (!f) return;
     try {
-      const p = restaurarRespaldo(await f.text());
-      alCambiarPerfil(p);
+      alRestaurar(restaurarRespaldo(await f.text()));
       setVersion((v) => v + 1);
       setMensaje('Respaldo restaurado.');
     } catch (e) {
@@ -134,9 +135,9 @@ export default function Ajustes({ perfil, alCambiarPerfil, tema, alCambiarTema }
       <section className="tarjeta">
         <button
           className="boton-peligro"
-          onClick={() => confirm('¿Borrar tu perfil y empezar de nuevo?') && alCambiarPerfil(null)}
+          onClick={() => confirm('¿Borrar tu perfil y todo tu diario de comidas? Haz un respaldo antes si lo quieres conservar.') && alCambiarPerfil(null)}
         >
-          Borrar perfil y empezar de nuevo
+          Borrar todo y empezar de nuevo
         </button>
       </section>
     </>

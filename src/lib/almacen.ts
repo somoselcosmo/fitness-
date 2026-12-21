@@ -1,48 +1,75 @@
-import type { Perfil, Tema } from './tipos';
+import type { Alimento, Perfil, Registro, Tema } from './tipos';
 
-// Por ahora los datos se guardan en el almacenamiento del navegador del celular
-// (localStorage). Cuando haya diario de comidas pasaremos a IndexedDB.
+// Los datos se guardan en el almacenamiento del navegador del celular (localStorage).
+// Alcanza para años de registros de una persona; si algún día no alcanza, se pasa a IndexedDB.
 const CLAVE_PERFIL = 'avocado.perfil';
 const CLAVE_TEMA = 'avocado.tema';
+const CLAVE_REGISTROS = 'avocado.registros';
+const CLAVE_PROPIOS = 'avocado.alimentosPropios';
 
-export function leerPerfil(): Perfil | null {
+function leer<T>(clave: string, porDefecto: T): T {
   try {
-    const crudo = localStorage.getItem(CLAVE_PERFIL);
-    return crudo ? (JSON.parse(crudo) as Perfil) : null;
+    const crudo = localStorage.getItem(clave);
+    return crudo ? (JSON.parse(crudo) as T) : porDefecto;
   } catch {
-    return null;
+    return porDefecto;
   }
 }
 
-export function guardarPerfil(p: Perfil | null) {
-  if (p) localStorage.setItem(CLAVE_PERFIL, JSON.stringify(p));
-  else localStorage.removeItem(CLAVE_PERFIL);
+function escribir(clave: string, valor: unknown) {
+  if (valor === null || valor === undefined) localStorage.removeItem(clave);
+  else localStorage.setItem(clave, JSON.stringify(valor));
 }
+
+export const leerPerfil = () => leer<Perfil | null>(CLAVE_PERFIL, null);
+export const guardarPerfil = (p: Perfil | null) => escribir(CLAVE_PERFIL, p);
+
+export const leerRegistros = () => leer<Registro[]>(CLAVE_REGISTROS, []);
+export const guardarRegistros = (r: Registro[]) => escribir(CLAVE_REGISTROS, r);
+
+export const leerPropios = () => leer<Alimento[]>(CLAVE_PROPIOS, []);
+export const guardarPropios = (a: Alimento[]) => escribir(CLAVE_PROPIOS, a);
 
 export function leerTema(): Tema {
   const t = localStorage.getItem(CLAVE_TEMA);
   return t === 'claro' || t === 'oscuro' ? t : 'sistema';
 }
-
-export function guardarTema(t: Tema) {
-  localStorage.setItem(CLAVE_TEMA, t);
-}
+export const guardarTema = (t: Tema) => localStorage.setItem(CLAVE_TEMA, t);
 
 /** Copia de seguridad: un archivo JSON con todos los datos. */
 export interface Respaldo {
   app: 'avocado';
-  version: 1;
+  version: 2;
   fecha: string;
   perfil: Perfil | null;
+  registros: Registro[];
+  alimentosPropios: Alimento[];
 }
 
 export function crearRespaldo(): Respaldo {
-  return { app: 'avocado', version: 1, fecha: new Date().toISOString(), perfil: leerPerfil() };
+  return {
+    app: 'avocado', version: 2, fecha: new Date().toISOString(),
+    perfil: leerPerfil(), registros: leerRegistros(), alimentosPropios: leerPropios(),
+  };
 }
 
-export function restaurarRespaldo(texto: string): Perfil | null {
+export interface DatosRestaurados {
+  perfil: Perfil | null;
+  registros: Registro[];
+  alimentosPropios: Alimento[];
+}
+
+/** Acepta respaldos de la versión 1 (solo perfil) y 2. */
+export function restaurarRespaldo(texto: string): DatosRestaurados {
   const datos = JSON.parse(texto) as Partial<Respaldo>;
   if (datos.app !== 'avocado') throw new Error('El archivo no es un respaldo de Avocado.');
-  guardarPerfil(datos.perfil ?? null);
-  return datos.perfil ?? null;
+  const r: DatosRestaurados = {
+    perfil: datos.perfil ?? null,
+    registros: Array.isArray(datos.registros) ? datos.registros : [],
+    alimentosPropios: Array.isArray(datos.alimentosPropios) ? datos.alimentosPropios : [],
+  };
+  guardarPerfil(r.perfil);
+  guardarRegistros(r.registros);
+  guardarPropios(r.alimentosPropios);
+  return r;
 }

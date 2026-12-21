@@ -5,7 +5,7 @@ carbohidratos y grasas) y progreso. Funciona sin internet y guarda los datos
 solo en el teléfono.
 
 - Notas y decisiones del proyecto: [`notas/`](notas/README.md)
-- Estado: **etapa 1** lista (perfil, meta diaria y pantalla "Hoy").
+- Estado: **etapas 1 y 2** listas (perfil, meta diaria y diario de comidas).
 
 ## Probarla en tu computador
 

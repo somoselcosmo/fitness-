@@ -15,3 +15,4 @@
 | 2026-12-21 | Tecnología: **app web instalable (PWA)** en **GitHub Pages**. Experiencia de programación mínima: Claude escribe y explica el código. |
 | 2026-12-21 | **Modo claro y oscuro** (sigue al del celular, cambiable en Ajustes). Todas las decisiones abiertas cerradas → se detalla la etapa 1. |
 | 2026-12-21 | Revisado el plan de la etapa 1 → **empieza el código**. Etapa 1 programada (perfil, meta, Hoy, ajustes, respaldo, modo claro/oscuro, sin internet). |
+| 2026-12-21 | Etapa 2 programada: diario de comidas con ~100 alimentos colombianos (valores aproximados, por revisar con el ICBF). Sin botón "+" flotante: cada comida tiene el suyo. |
