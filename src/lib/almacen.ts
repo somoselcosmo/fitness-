@@ -1,11 +1,9 @@
-import { esLogo } from './logos';
-import type { Alimento, Logo, Perfil, Registro, Tema } from './tipos';
+import type { Alimento, Perfil, Registro, Tema } from './tipos';
 
 // Los datos se guardan en el almacenamiento del navegador del celular (localStorage).
 // Alcanza para años de registros de una persona; si algún día no alcanza, se pasa a IndexedDB.
 const CLAVE_PERFIL = 'avocado.perfil';
 const CLAVE_TEMA = 'avocado.tema';
-const CLAVE_LOGO = 'avocado.logo';
 const CLAVE_REGISTROS = 'avocado.registros';
 const CLAVE_PROPIOS = 'avocado.alimentosPropios';
 
@@ -37,12 +35,6 @@ export function leerTema(): Tema {
   return t === 'claro' || t === 'oscuro' ? t : 'sistema';
 }
 export const guardarTema = (t: Tema) => localStorage.setItem(CLAVE_TEMA, t);
-
-export function leerLogo(): Logo {
-  const l = localStorage.getItem(CLAVE_LOGO);
-  return esLogo(l) ? l : 'clasico';
-}
-export const guardarLogo = (l: Logo) => localStorage.setItem(CLAVE_LOGO, l);
 
 /** Copia de seguridad: un archivo JSON con todos los datos. */
 export interface Respaldo {

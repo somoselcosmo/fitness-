@@ -1,14 +1,13 @@
 import { useRef, useState } from 'react';
 import {
-  aplicarRespaldo, crearRespaldo, guardarLogo, guardarUltimaCopia, leerLogo, leerRespaldo, leerUltimaCopia,
+  aplicarRespaldo, crearRespaldo, guardarUltimaCopia, leerRespaldo, leerUltimaCopia,
   type DatosRestaurados,
 } from '../lib/almacen';
 import { AJUSTE_OBJETIVO, calcularMeta, edad } from '../lib/calculos';
 import { haceCuanto, hoyISO } from '../lib/fechas';
 import { decimal, entero } from '../lib/formato';
-import { aplicarLogo, LOGOS, rutaLogo } from '../lib/logos';
 import { nutrientesDe } from '../lib/nutricion';
-import type { Alimento, Logo, Perfil, Tema } from '../lib/tipos';
+import type { Alimento, Perfil, Tema } from '../lib/tipos';
 import Confirmar from './Confirmar';
 import Hoja from './Hoja';
 import Icono from './Icono';
@@ -17,6 +16,9 @@ import {
   ACTIVIDADES, AYUDA_EJERCICIO, EDAD_MINIMA, ListaOpciones, OBJETIVOS, OPCIONES_SEXO, PREGUNTA_EJERCICIO, SelectorAltura,
   SelectorFecha, SelectorPeso,
 } from './selectores';
+
+/** El logo de la app (sus íconos están en public/logos/). */
+const LOGO = `${import.meta.env.BASE_URL}logos/clasico.svg`;
 
 interface Props {
   perfil: Perfil;
@@ -38,8 +40,6 @@ export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlim
   const [copiaPendiente, setCopiaPendiente] = useState<DatosRestaurados | null>(null);
   const [errorCopia, setErrorCopia] = useState('');
   const [ultimaCopia, setUltimaCopia] = useState(leerUltimaCopia);
-  const [logo, setLogo] = useState(leerLogo);
-  const [viendoPasosLogo, setViendoPasosLogo] = useState(false);
   const archivo = useRef<HTMLInputElement>(null);
   const meta = calcularMeta(perfil);
 
@@ -74,12 +74,6 @@ export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlim
     guardarUltimaCopia(ahora);
     setUltimaCopia(ahora);
     avisar({ texto: 'Copia guardada en Descargas' });
-  };
-
-  const cambiarLogo = (l: Logo) => {
-    guardarLogo(l);
-    aplicarLogo(l);
-    setLogo(l);
   };
 
   const elegirArchivo = async (f?: File) => {
@@ -156,39 +150,6 @@ export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlim
         </div>
       </section>
 
-      <section className="grupo" aria-labelledby="titulo-logo">
-        <h2 id="titulo-logo">Logo</h2>
-        <ul className="filas">
-          <li>
-            <div className="logos" role="radiogroup" aria-labelledby="titulo-logo">
-              {LOGOS.map((l) => (
-                <button key={l.id} role="radio" aria-checked={logo === l.id} className="logo-opcion" onClick={() => cambiarLogo(l.id)}>
-                  <span className="logo-imagen">
-                    <img src={rutaLogo(l.id)} alt="" width={64} height={64} />
-                    {logo === l.id && (
-                      <span className="logo-marca">
-                        <Icono nombre="check" tamano={14} grosor={3} />
-                      </span>
-                    )}
-                  </span>
-                  {l.nombre}
-                </button>
-              ))}
-            </div>
-          </li>
-          <li>
-            <button className="fila" onClick={() => setViendoPasosLogo(true)}>
-              <Icono nombre="celular" tamano={20} />
-              <span className="fila-etiqueta">
-                Cambiar el ícono del celular
-                <small>Cambia cuando vuelves a instalar la app</small>
-              </span>
-              <Icono nombre="adelante" tamano={18} />
-            </button>
-          </li>
-        </ul>
-      </section>
-
       <section className="grupo" aria-labelledby="titulo-datos">
         <h2 id="titulo-datos">Tus datos</h2>
         <ul className="filas">
@@ -226,7 +187,7 @@ export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlim
       <section className="grupo" aria-labelledby="titulo-acerca">
         <h2 id="titulo-acerca">Sobre Avocado</h2>
         <div className="acerca">
-          <img src={rutaLogo(logo)} alt="" width={48} height={48} />
+          <img src={LOGO} alt="" width={48} height={48} />
           <p>
             <strong>Avocado</strong>
             <span>Versión {__VERSION__}</span>
@@ -273,28 +234,6 @@ export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlim
               })}
             </ul>
           )}
-        </Hoja>
-      )}
-
-      {viendoPasosLogo && (
-        <Hoja
-          titulo="Cambiar el ícono del celular"
-          subtitulo="El ícono que ya está en tu pantalla de inicio no cambia solo. Para ver el logo nuevo, vuelve a instalar la app:"
-          alCerrar={() => setViendoPasosLogo(false)}
-          pie={
-            <button className="boton-principal" onClick={exportar}>
-              <Icono nombre="descargar" tamano={20} />
-              Guardar una copia
-            </button>
-          }
-        >
-          <ol className="pasos-logo">
-            <li>Guarda una copia de tus datos, por si acaso.</li>
-            <li>Mantén presionado el ícono de Avocado en tu pantalla de inicio y quítalo (Desinstalar o Eliminar).</li>
-            <li>Abre Avocado en el navegador, con el enlace de siempre, y revisa en Ajustes que esté el logo que quieres.</li>
-            <li>En el menú del navegador, toca «Instalar app» o «Agregar a la pantalla de inicio».</li>
-          </ol>
-          <p className="nota">Si al abrirla te pide crear tu perfil, toca «Restaurar una copia» en esa primera pantalla.</p>
         </Hoja>
       )}
 

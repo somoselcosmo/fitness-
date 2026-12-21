@@ -34,13 +34,15 @@ básicas.
 - El gesto **atrás** del celular cierra la ventana abierta o vuelve a Hoy, en vez
   de cerrar la app.
 
-## Logo (versión 0.4.0)
-- En **Ajustes → Logo** se escoge entre Clásico (el de fábrica), Línea y Con hoja.
-- Dentro de la app cambia al instante. El ícono de la pantalla de inicio cambia
-  cuando se vuelve a instalar la app; la opción «Cambiar el ícono del celular»
-  explica los pasos y deja guardar una copia antes.
-- Cada logo tiene sus íconos para Android (también la versión que el celular
-  recorta en círculo o gota), iPhone y la pestaña del navegador, en `public/logos/`.
+## Logo (versión 0.4.0, quitado en la 0.4.2)
+- En **Ajustes → Logo** se escogía entre Clásico (el de fábrica), Línea y Con hoja.
+- Dentro de la app cambiaba al instante, pero el ícono de la pantalla de inicio
+  solo cambiaba al volver a instalar la app. Era demasiado complicado, así que en
+  la versión 0.4.2 **se quitó la opción**: queda el Clásico hasta escoger el logo
+  definitivo (ver [03-decisiones-abiertas.md](03-decisiones-abiertas.md)).
+- Los íconos del Clásico para Android (también la versión que el celular recorta
+  en círculo o gota), iPhone y la pestaña del navegador están en `public/logos/`.
+  Los dibujos de Línea y Con hoja quedaron en `notas/logos/`.
 
 ## Pregunta de ejercicio (versión 0.4.1)
 - Al crear el perfil se preguntaba «¿Cuánto te mueves?» y se entendía como lo que
@@ -78,10 +80,7 @@ siempre se quieren ver los alimentos usados hace poco.
   borrar la búsqueda vuelve el filtro que estaba.
 
 ## Cómo se probó
-- Pruebas automáticas de los cálculos, los logos, los alimentos nuevos y el orden
-  de los grupos (31 pruebas).
+- Pruebas automáticas de los cálculos, los alimentos nuevos y el orden de los
+  grupos (29 pruebas).
 - Recorrido completo en un celular simulado (tamaño Pixel 7), en modo claro y
   oscuro, incluyendo el teclado abierto.
-
-## Pendiente
-- Probar en el celular que, al volver a instalar la app, quede el logo elegido.

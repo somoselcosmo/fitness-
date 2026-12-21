@@ -5,7 +5,7 @@ carbohidratos y grasas) y progreso. Funciona sin internet y guarda los datos
 solo en el teléfono.
 
 - Notas y decisiones del proyecto: [`notas/`](notas/README.md)
-- Estado: **etapas 1 y 2** listas (perfil, meta diaria y diario de comidas), con el pulido, el logo a elección y, en la versión 0.4.1, la pregunta de ejercicio, restaurar una copia desde el inicio y alimentos para entrenar; en la 0.4.2, filtros para encontrar alimentos más rápido (ver `notas/09-pulido.md`).
+- Estado: **etapas 1 y 2** listas (perfil, meta diaria y diario de comidas), con el pulido y, en la versión 0.4.1, la pregunta de ejercicio, restaurar una copia desde el inicio y alimentos para entrenar; en la 0.4.2, filtros para encontrar alimentos más rápido (ver `notas/09-pulido.md`). El logo definitivo está por escoger (ver `notas/03-decisiones-abiertas.md`).
 
 ## Probarla en tu computador
 

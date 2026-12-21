@@ -23,3 +23,4 @@
 | 2026-12-21 | En la primera pantalla se puede **«Restaurar una copia»** sin crear el perfil antes (útil al reinstalar o al cambiar de celular). Versión 0.4.1. |
 | 2026-12-21 | Alimentos nuevos (versión 0.4.1): proteína en polvo (whey), batido de proteína con leche, creatina, maní, mantequilla de maní y almendras. |
 | 2026-12-21 | Agregar alimento tiene **filtros debajo del buscador**: Todos, Recientes, Creados por ti y un filtro por grupo. «Todos» ya no pone los recientes arriba y los platos típicos van primero (versión 0.4.2). |
+| 2026-12-21 | Logo: **se quita la opción de escogerlo en Ajustes**, porque el ícono del celular solo cambiaba al volver a instalar la app (demasiado complicado). Queda el Clásico; más adelante se escoge un solo logo definitivo, que puede ser una imagen que yo traiga (versión 0.4.2). |

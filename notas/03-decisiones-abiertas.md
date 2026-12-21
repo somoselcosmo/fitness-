@@ -15,14 +15,22 @@ se anota la respuesta en [bitacora.md](bitacora.md) y se tacha aquí.
 ## Diseño
 8. Estilo visual → **tonos verdes del aguacate** (propuesta en [06-diseno.md](06-diseno.md)). **Modo claro y oscuro** (sigue al del celular, con opción de cambiarlo en Ajustes).
 9. ¿Idioma? (asumo español)
-13. ~~**Logo**~~ → **Se escoge en Ajustes** entre tres: Clásico (el de fábrica),
-    Línea y Con hoja (versión 0.4.0).
-    - Dentro de la app cambia al instante (se ve en Ajustes, en «Sobre Avocado» y
-      en la pestaña del navegador).
-    - **Ícono del celular** (pantalla de inicio): lo fija el teléfono al instalar
-      la app y la app no lo puede cambiar por su cuenta. La app recuerda el logo
-      elegido y lo usa **la próxima vez que se instale**; en Ajustes explica los
-      pasos (guardar una copia, quitar la app y volver a instalarla).
+13. **Logo definitivo** (abierta otra vez). En la versión 0.4.0 se podía escoger
+    en Ajustes entre Clásico, Línea y Con hoja, pero el ícono del celular solo
+    cambiaba al quitar la app y volver a instalarla: demasiado complicado solo
+    para cambiar un ícono. ~~Escoger el logo en Ajustes~~ → **se quitó** en la
+    versión 0.4.2. Por ahora queda el **Clásico**.
+    - Falta decidir: **un solo logo**, el definitivo. Puede ser uno de los que ya
+      hay o una imagen que yo mismo traiga.
+      - Clásico (el de ahora): <img src="../public/logos/clasico.svg" width="56" alt="Clásico">
+      - Línea: <img src="logos/linea.svg" width="56" alt="Línea">
+      - Con hoja: <img src="logos/hoja.svg" width="56" alt="Con hoja">
+    - Si es una imagen propia: mejor cuadrada, de 512 × 512 píxeles o más, con el
+      dibujo centrado y con margen alrededor (Android recorta el ícono en círculo
+      o en gota).
+    - Al cambiarlo, puede que el ícono de la pantalla de inicio no cambie solo y
+      haya que volver a instalar la app **una sola vez** (guardar una copia, quitar
+      la app, instalarla y tocar «Restaurar una copia» en la primera pantalla).
 
 14. **Batidos de proteína y creatina**.
     - ~~Proteína en la base~~ → hecho en la versión 0.4.1: «Proteína en polvo

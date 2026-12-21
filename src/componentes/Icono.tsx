@@ -62,12 +62,6 @@ const RUTAS = {
       <path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" />
     </>
   ),
-  celular: (
-    <>
-      <rect x="6" y="2" width="12" height="20" rx="3" />
-      <path d="M11 18h2" />
-    </>
-  ),
   candado: (
     <>
       <rect x="4" y="11" width="16" height="10" rx="2" />
