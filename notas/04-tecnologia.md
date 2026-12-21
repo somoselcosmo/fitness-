@@ -1,13 +1,13 @@
 # Tecnología (borrador)
 
-Nada decidido todavía. Estas son las opciones principales.
+**Decidido:** Opción A — app web instalable (PWA), publicada gratis en **GitHub Pages**, datos en el teléfono, funciona sin internet.
 
 ## Opción A — Web app instalable (PWA) ⭐ recomendada para empezar
 - Se abre en el navegador y se puede "instalar" en el celular como una app.
 - Un solo código para celular y computadora.
-- Gratis de alojar (GitHub Pages, Vercel, Netlify).
+- Gratis de alojar en **GitHub Pages**.
 - Datos guardados en el propio dispositivo (IndexedDB); más adelante, sincronizar con la nube.
-- Stack posible: **React + Vite + TypeScript**, gráficas con una librería ligera.
+- Stack propuesto: **React + Vite + TypeScript**, gráficas con una librería ligera, modo sin conexión con un *service worker*.
 
 ## Opción B — App nativa multiplataforma
 - React Native (Expo) o Flutter.

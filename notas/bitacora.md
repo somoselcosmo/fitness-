@@ -10,4 +10,6 @@
 | 2026-12-21 | Debe **funcionar sin internet** (confirmado por escrito). |
 | 2026-12-21 | **Sin IA** por ahora: registro manual de comidas. Quizás en el futuro. |
 | 2026-12-21 | Se usará **solo en el celular** → diseño pensado para teléfono. |
-| 2026-12-21 | Nombre elegido: **Avocado** (por confirmar que no era "Bocado"). |
+| 2026-12-21 | Nombre elegido: **Avocado** 🥑 (confirmado). |
+| 2026-12-21 | Estilo visual basado en los **verdes del aguacate**. |
+| 2026-12-21 | Tecnología: **app web instalable (PWA)** en **GitHub Pages**. Experiencia de programación mínima: Claude escribe y explica el código. |

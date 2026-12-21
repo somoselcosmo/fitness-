@@ -16,6 +16,7 @@ claras y las decisiones abiertas estén cerradas, pasamos a programar.
 | [03-decisiones-abiertas.md](03-decisiones-abiertas.md) | Preguntas que tenemos que responder antes de programar |
 | [04-tecnologia.md](04-tecnologia.md) | Opciones técnicas (cómo construirla) |
 | [05-alimentos-colombia.md](05-alimentos-colombia.md) | Alimentos y platos colombianos/paisas que debe traer la app |
+| [06-diseno.md](06-diseno.md) | Estilo visual: colores, tipografía, pantallas |
 | [bitacora.md](bitacora.md) | Registro de lo que vamos decidiendo, con fecha |
 
 ## Cómo trabajamos

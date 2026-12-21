@@ -4,7 +4,7 @@ Cosas que tenemos que responder antes de programar. Cuando se responda una,
 se anota la respuesta en [bitacora.md](bitacora.md) y se tacha aquí.
 
 ## Producto
-1. ~~**Nombre** de la app~~ → **Avocado** (aguacate en inglés). Por confirmar: ¿"Avocado" o "Bocado" (una de las ideas que se mencionaron)?
+1. ~~**Nombre** de la app~~ → **Avocado** 🥑 (confirmado).
 2. ~~¿Solo para mí o para varias personas?~~ → **Uso personal**, quizás también mi pareja. **No se va a comercializar.** Sin cuentas ni servidor: cada quien la instala en su celular y sus datos quedan en su teléfono.
 3. ~~¿Dónde la voy a usar?~~ → **Solo en el celular.** El diseño será pensado para pantalla de teléfono (mobile-first).
 4. ~~¿Necesita funcionar sin internet?~~ → **Sí, debe funcionar sin internet** (confirmado por escrito). Encaja con guardar los datos en el teléfono.
@@ -13,10 +13,10 @@ se anota la respuesta en [bitacora.md](bitacora.md) y se tacha aquí.
 7. ~~¿Algo con IA?~~ → **No por ahora.** El registro será manual. Se podría considerar más adelante.
 
 ## Diseño
-8. ¿Estilo visual? (minimalista, colorido, modo oscuro…)
+8. Estilo visual → **tonos verdes del aguacate** (propuesta en [06-diseno.md](06-diseno.md)). Falta: ¿modo claro, oscuro o ambos?
 9. ¿Idioma? (asumo español)
 
 ## Técnica (ver [04-tecnologia.md](04-tecnologia.md))
-10. ¿Web app instalable (PWA) o app nativa?
-11. ¿Dónde se guardan los datos? (en el propio teléfono o en la nube)
-12. ¿Tengo experiencia programando? ¿En qué lenguaje?
+10. ~~¿PWA o nativa?~~ → **App web instalable (PWA)**, publicada en **GitHub Pages**.
+11. ~~¿Dónde se guardan los datos?~~ → **En el teléfono**, con exportar/importar respaldo.
+12. ~~¿Experiencia programando?~~ → **Mínima.** Claude escribe el código y lo explica; yo pruebo y aprendo.
