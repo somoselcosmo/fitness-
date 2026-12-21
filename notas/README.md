@@ -1,0 +1,24 @@
+# Notas del proyecto
+
+Aquí vamos puliendo la idea **antes** de escribir código. Cuando las notas estén
+claras y las decisiones abiertas estén cerradas, pasamos a programar.
+
+> Inspiración: apps de nutrición tipo Fitia. La idea es hacer **nuestra propia
+> app, original** (nombre, diseño e identidad propios), con mecánicas parecidas:
+> contar calorías, planificar comidas y seguir el progreso.
+
+## Archivos
+
+| Archivo | Qué contiene |
+|---|---|
+| [01-vision.md](01-vision.md) | Para qué es la app, para quién y qué problema resuelve |
+| [02-funcionalidades.md](02-funcionalidades.md) | Lista de funciones: qué va en la primera versión y qué después |
+| [03-decisiones-abiertas.md](03-decisiones-abiertas.md) | Preguntas que tenemos que responder antes de programar |
+| [04-tecnologia.md](04-tecnologia.md) | Opciones técnicas (cómo construirla) |
+| [bitacora.md](bitacora.md) | Registro de lo que vamos decidiendo, con fecha |
+
+## Cómo trabajamos
+
+1. Conversamos una idea → la anotamos aquí.
+2. Cuando decidimos algo, lo pasamos de "decisiones abiertas" a la bitácora.
+3. Cuando el MVP (primera versión) esté bien definido, empezamos el código.
