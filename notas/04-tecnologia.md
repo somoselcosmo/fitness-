@@ -14,9 +14,13 @@ Nada decidido todavía. Estas son las opciones principales.
 - Acceso más fácil a cámara (código de barras), notificaciones.
 - Más trabajo para instalar en el teléfono (sobre todo iPhone).
 
-## Opción C — Con backend en la nube desde el principio
+## Opción C — Con backend en la nube desde el principio (descartada por ahora)
+- Como la app es personal (yo y quizás mi pareja, cada uno en su celular), **no hace falta** servidor ni cuentas.
 - Supabase o Firebase para cuentas y base de datos.
 - Tiene sentido solo si la usarán varias personas o quiero sincronizar dispositivos.
+
+## Copias de seguridad
+- Como los datos viven solo en el teléfono, la app debe poder **exportar e importar** un archivo de respaldo (por si cambio de celular o borro el navegador).
 
 ## Datos de alimentos
 - **Open Food Facts**: gratis y abierto, bueno para productos con código de barras.

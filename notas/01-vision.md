@@ -4,8 +4,9 @@
 Una app personal para **comer mejor y cuidar el cuerpo**, sin pagar una suscripción.
 
 ## Para quién
-- Primero: para mí (uso personal).
-- Después, quizás: amigos / familia. *(por decidir)*
+- Para mí (uso personal).
+- Quizás también para mi pareja: la instala en su propio celular, con su propio perfil.
+- **No se va a comercializar.**
 
 ## Problema que resuelve
 - Quiero saber cuánto debo comer (calorías y macros) según mi objetivo.
