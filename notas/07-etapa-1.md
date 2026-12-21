@@ -1,4 +1,4 @@
-# Etapa 1 — Perfil, meta y pantalla "Hoy" (borrador para revisar)
+# Etapa 1 — Perfil, meta y pantalla "Hoy" ✅ programada
 
 Objetivo: abrir la app, poner mis datos y ver **cuántas calorías y macros me tocan hoy**.
 
@@ -33,8 +33,8 @@ Un paso por pantalla, con botones grandes:
 Hombre, 28 años, 175 cm, 80 kg, moderado, bajar grasa:
 - TMB = 10·80 + 6,25·175 − 5·28 + 5 = **1.759 kcal**
 - Gasto = 1.759 × 1,55 = **2.726 kcal**
-- Meta = 2.726 × 0,8 ≈ **2.180 kcal**
-- Proteínas 144 g · Grasas 61 g · Carbohidratos 264 g
+- Meta = 2.726 × 0,8 ≈ **2.181 kcal**
+- Proteínas 144 g · Grasas 61 g · Carbohidratos 265 g
 
 ## 3. Pantalla "Hoy" (sin registrar comidas todavía)
 - Saludo + fecha.
@@ -51,7 +51,10 @@ Hombre, 28 años, 175 cm, 80 kg, moderado, bajar grasa:
 - Publicación automática en GitHub Pages.
 
 ## Cuándo está "terminada"
-- [ ] Puedo instalarla en el celular desde GitHub Pages.
-- [ ] Completo el perfil y veo mi meta.
-- [ ] Cierro y abro la app y mis datos siguen ahí.
-- [ ] Funciona en modo avión.
+- [ ] Puedo instalarla en el celular desde GitHub Pages. *(falta publicarla)*
+- [x] Completo el perfil y veo mi meta.
+- [x] Cierro y abro la app y mis datos siguen ahí.
+- [x] Funciona en modo avión.
+
+Probado en un celular simulado (Pixel 7): bienvenida, meta, pantalla Hoy, recarga,
+sin conexión y modo oscuro.

@@ -14,3 +14,4 @@
 | 2026-12-21 | Estilo visual basado en los **verdes del aguacate**. |
 | 2026-12-21 | Tecnología: **app web instalable (PWA)** en **GitHub Pages**. Experiencia de programación mínima: Claude escribe y explica el código. |
 | 2026-12-21 | **Modo claro y oscuro** (sigue al del celular, cambiable en Ajustes). Todas las decisiones abiertas cerradas → se detalla la etapa 1. |
+| 2026-12-21 | Revisado el plan de la etapa 1 → **empieza el código**. Etapa 1 programada (perfil, meta, Hoy, ajustes, respaldo, modo claro/oscuro, sin internet). |
