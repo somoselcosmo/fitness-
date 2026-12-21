@@ -1,0 +1,17 @@
+# Bitácora de decisiones
+
+| Fecha | Decisión |
+|---|---|
+| 2026-12-21 | Empezamos el proyecto tomando notas antes de programar. La app será original (nombre y diseño propios), inspirada en apps tipo Fitia. |
+| 2026-12-21 | Usuario en **Medellín, Colombia** → la base de alimentos será colombiana y en español. |
+| 2026-12-21 | Prioridad: **todo** (calorías, macros —proteínas, carbohidratos, grasas— y progreso). Se construye por etapas. |
+| 2026-12-21 | App **personal** (yo y quizás mi pareja), **no comercial**. Sin cuentas ni servidor: datos en cada celular, con exportar/importar respaldo. |
+| 2026-12-21 | Nombre: aún sin decidir; Fitia es solo referencia, la app será distinta en nombre y diseño. Lista de ideas en decisiones abiertas. |
+| 2026-12-21 | Debe **funcionar sin internet** (confirmado por escrito). |
+| 2026-12-21 | **Sin IA** por ahora: registro manual de comidas. Quizás en el futuro. |
+| 2026-12-21 | Se usará **solo en el celular** → diseño pensado para teléfono. |
+| 2026-12-21 | Nombre elegido: **Avocado** 🥑 (confirmado). |
+| 2026-12-21 | Estilo visual basado en los **verdes del aguacate**. |
+| 2026-12-21 | Tecnología: **app web instalable (PWA)** en **GitHub Pages**. Experiencia de programación mínima: Claude escribe y explica el código. |
+| 2026-12-21 | **Modo claro y oscuro** (sigue al del celular, cambiable en Ajustes). Todas las decisiones abiertas cerradas → se detalla la etapa 1. |
+| 2026-12-21 | Revisado el plan de la etapa 1 → **empieza el código**. Etapa 1 programada (perfil, meta, Hoy, ajustes, respaldo, modo claro/oscuro, sin internet). |
