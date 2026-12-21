@@ -84,13 +84,17 @@ export const OPCIONES_SEXO: { valor: Sexo; titulo: string }[] = [
   { valor: 'hombre', titulo: 'Hombre' },
 ];
 
+/** Cuánto ejercicio vas a hacer: el que piensas hacer, aunque todavía no hayas empezado. */
 export const ACTIVIDADES: { valor: Actividad; titulo: string; detalle: string }[] = [
-  { valor: 'sedentario', titulo: 'Casi nada', detalle: 'Trabajo sentado y poco ejercicio' },
-  { valor: 'ligero', titulo: 'Un poco', detalle: 'Ejercicio 1 a 3 días por semana' },
-  { valor: 'moderado', titulo: 'Moderado', detalle: 'Ejercicio 3 a 5 días por semana' },
-  { valor: 'activo', titulo: 'Bastante', detalle: 'Ejercicio 6 o 7 días por semana' },
-  { valor: 'muy_activo', titulo: 'Muchísimo', detalle: 'Trabajo físico y entreno a diario' },
+  { valor: 'sedentario', titulo: 'Ninguno', detalle: 'Sin ejercicio y casi todo el día sentado' },
+  { valor: 'ligero', titulo: '1 o 2 días por semana', detalle: 'Ejercicio de vez en cuando' },
+  { valor: 'moderado', titulo: '3 a 5 días por semana', detalle: 'Gimnasio, correr, nadar o un deporte' },
+  { valor: 'activo', titulo: '6 o 7 días por semana', detalle: 'Entrenas casi todos los días' },
+  { valor: 'muy_activo', titulo: 'Todos los días y trabajo físico', detalle: 'Entrenas fuerte y tu trabajo es de mucho movimiento' },
 ];
+
+export const PREGUNTA_EJERCICIO = '¿Cuánto ejercicio vas a hacer?';
+export const AYUDA_EJERCICIO = 'Cuenta el que piensas hacer, aunque todavía no hayas empezado.';
 
 export const OBJETIVOS: { valor: Objetivo; titulo: string; detalle: string }[] = [
   { valor: 'bajar', titulo: 'Bajar de peso', detalle: 'Comer un poco menos de lo que gastas' },

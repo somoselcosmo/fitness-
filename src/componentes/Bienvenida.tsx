@@ -6,7 +6,7 @@ import type { Actividad, Objetivo, Perfil, Sexo } from '../lib/tipos';
 import Icono from './Icono';
 import { RUTA_AGUACATE } from './MedidorAguacate';
 import {
-  ACTIVIDADES, EDAD_MINIMA, ListaOpciones, OBJETIVOS, OPCIONES_SEXO,
+  ACTIVIDADES, AYUDA_EJERCICIO, EDAD_MINIMA, ListaOpciones, OBJETIVOS, OPCIONES_SEXO, PREGUNTA_EJERCICIO,
   SelectorAltura, SelectorFecha, SelectorPeso, fechaPorDefecto,
 } from './selectores';
 
@@ -192,8 +192,8 @@ export default function Bienvenida({ alTerminar }: Props) {
 
         {actual === 'actividad' && (
           <>
-            <h1>¿Cuánto te mueves?</h1>
-            <p className="ayuda">Piensa en una semana normal.</p>
+            <h1>{PREGUNTA_EJERCICIO}</h1>
+            <p className="ayuda">{AYUDA_EJERCICIO} Lo puedes cambiar cuando quieras en Ajustes.</p>
             <ListaOpciones opciones={ACTIVIDADES} valor={b.actividad} alElegir={(actividad) => elegir({ actividad })} />
           </>
         )}
@@ -278,7 +278,7 @@ function Resumen({ perfil }: { perfil: Perfil }) {
         <h2>Cómo la calculamos</h2>
         <ol>
           <li>En reposo, tu cuerpo gasta unas <strong>{entero(m.tmb)} kcal</strong> al día.</li>
-          <li>Con tu actividad, gastas unas <strong>{entero(m.gasto)} kcal</strong>.</li>
+          <li>Con tu día a día y tu ejercicio, gastas unas <strong>{entero(m.gasto)} kcal</strong>.</li>
           <li>{lineaObjetivo}</li>
           {m.minimoAplicado && (
             <li>La subimos a {entero(MINIMO_KCAL[perfil.sexo])} kcal, el mínimo recomendado para comer seguro.</li>

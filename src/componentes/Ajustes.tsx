@@ -14,7 +14,8 @@ import Hoja from './Hoja';
 import Icono from './Icono';
 import { useAviso } from './aviso';
 import {
-  ACTIVIDADES, EDAD_MINIMA, ListaOpciones, OBJETIVOS, OPCIONES_SEXO, SelectorAltura, SelectorFecha, SelectorPeso,
+  ACTIVIDADES, AYUDA_EJERCICIO, EDAD_MINIMA, ListaOpciones, OBJETIVOS, OPCIONES_SEXO, PREGUNTA_EJERCICIO, SelectorAltura,
+  SelectorFecha, SelectorPeso,
 } from './selectores';
 
 interface Props {
@@ -48,7 +49,7 @@ export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlim
     { campo: 'nacimiento', etiqueta: 'Edad', valor: `${edad(perfil.nacimiento)} años` },
     { campo: 'altura', etiqueta: 'Altura', valor: `${perfil.alturaCm} cm` },
     { campo: 'peso', etiqueta: 'Peso', valor: `${decimal(perfil.pesoKg)} kg` },
-    { campo: 'actividad', etiqueta: 'Actividad', valor: ACTIVIDADES.find((a) => a.valor === perfil.actividad)!.titulo },
+    { campo: 'actividad', etiqueta: 'Ejercicio', valor: ACTIVIDADES.find((a) => a.valor === perfil.actividad)!.titulo },
     { campo: 'objetivo', etiqueta: 'Objetivo', valor: OBJETIVOS.find((o) => o.valor === perfil.objetivo)!.titulo },
   ];
 
@@ -337,7 +338,7 @@ const TITULOS: Record<Exclude<Campo, 'meta'>, string> = {
   nacimiento: 'Fecha de nacimiento',
   altura: 'Altura',
   peso: 'Peso',
-  actividad: '¿Cuánto te mueves?',
+  actividad: PREGUNTA_EJERCICIO,
   objetivo: '¿Qué quieres lograr?',
 };
 
@@ -368,6 +369,7 @@ function EditarCampo({
   return (
     <Hoja
       titulo={TITULOS[campo]}
+      subtitulo={campo === 'actividad' ? AYUDA_EJERCICIO : undefined}
       alCerrar={alCerrar}
       pie={
         <button className="boton-principal" disabled={!valido} onClick={guardar}>
@@ -437,7 +439,7 @@ function EditarMeta({
     >
       <ListaOpciones
         opciones={[
-          { valor: 'calculada', titulo: `Usar la calculada: ${entero(calculada)} kcal`, detalle: 'Se ajusta sola si cambias tu peso o tu actividad' },
+          { valor: 'calculada', titulo: `Usar la calculada: ${entero(calculada)} kcal`, detalle: 'Se ajusta sola si cambias tu peso o tu ejercicio' },
           { valor: 'propia', titulo: 'Poner mi propia meta', detalle: 'Por ejemplo, la que te dio tu nutricionista' },
         ]}
         valor={propia ? 'propia' : 'calculada'}

@@ -1,4 +1,4 @@
-# Pulido antes de publicar la etapa 2 (versiones 0.3.0 y 0.4.0)
+# Pulido antes de publicar la etapa 2 (versiones 0.3.0 a 0.4.1)
 
 Pedido: "pulir bastantes cosas" antes de subir. El teclado tapaba el botón de
 continuar, la fecha de nacimiento era incómoda y algunas pantallas se veían muy
@@ -41,6 +41,14 @@ básicas.
   explica los pasos y deja guardar una copia antes.
 - Cada logo tiene sus íconos para Android (también la versión que el celular
   recorta en círculo o gota), iPhone y la pestaña del navegador, en `public/logos/`.
+
+## Pregunta de ejercicio (versión 0.4.1)
+- Al crear el perfil se preguntaba «¿Cuánto te mueves?» y se entendía como lo que
+  se hace hoy. Quien todavía no entrena escogía «Casi nada» y la meta salía baja.
+- Ahora la pregunta es **«¿Cuánto ejercicio vas a hacer?»**, contando el que se
+  piensa hacer: Ninguno, 1 o 2 días, 3 a 5 días, 6 o 7 días por semana, o todos
+  los días y trabajo físico. En Ajustes se llama «Ejercicio» y la meta se
+  recalcula al cambiarlo.
 
 ## Cómo se probó
 - Pruebas automáticas de los cálculos y de los logos (27 pruebas).

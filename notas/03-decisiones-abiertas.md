@@ -35,13 +35,14 @@ se anota la respuesta en [bitacora.md](bitacora.md) y se tacha aquí.
     - Falta decidir: ¿solo creatina o también otros suplementos (vitaminas, etc.)?
       ¿Quiere un recordatorio a una hora?
 
-15. **Subir de peso haciendo ejercicio** (idea nueva, sin programar). La meta de
-    unas 2.000 kcal salía baja porque el nivel de actividad «Casi nada» no cuenta
-    ejercicio. Arreglo que ya se puede hacer: en Ajustes → Actividad, escoger el
-    nivel con el ejercicio que se va a hacer (por ejemplo, «Moderado»: 3 a 5 días
-    por semana). Propuestas para la app:
-    - En la pregunta de actividad, aclarar que se cuente el ejercicio que se va a
-      empezar a hacer, no solo el de ahora.
+15. **Subir de peso haciendo ejercicio**. La meta de unas 2.000 kcal salía baja
+    porque al crear el perfil se respondió lo que se hacía en ese momento (sin
+    entrenar), y «Casi nada» no cuenta ejercicio.
+    - ~~Poder escoger el ejercicio que se **va a hacer**~~ → hecho en la versión
+      0.4.1: la pregunta ahora es «¿Cuánto ejercicio vas a hacer?» (Ninguno,
+      1 o 2 días, 3 a 5 días, 6 o 7 días por semana, o todos los días y trabajo
+      físico). En Ajustes se llama «Ejercicio».
+    Propuestas que siguen abiertas (sin programar):
     - Escoger el **ritmo para subir**: hoy se suma un 10 % fijo (unos 200 a 300 kcal,
       subida lenta). Opciones: despacio (≈ +250 kcal al día) o más rápido
       (≈ +500 kcal al día).
@@ -51,7 +52,7 @@ se anota la respuesta en [bitacora.md](bitacora.md) y se tacha aquí.
       pero las calorías quemadas que calculan relojes y apps suelen salir
       exageradas, y habría que bajar el nivel de actividad para no contar el
       ejercicio dos veces. Por ahora se propone no hacerlo.
-    - Falta decidir: ¿qué ritmo por defecto? ¿anotar el ejercicio o no?
+    - Falta decidir: ¿qué ritmo para subir por defecto? ¿anotar el ejercicio o no?
 
 ## Técnica (ver [04-tecnologia.md](04-tecnologia.md))
 10. ~~¿PWA o nativa?~~ → **App web instalable (PWA)**, publicada en **GitHub Pages**.

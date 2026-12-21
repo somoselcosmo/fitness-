@@ -9,12 +9,13 @@ Un paso por pantalla, con botones grandes:
 3. Fecha de nacimiento → edad.
 4. Altura (cm).
 5. Peso actual (kg).
-6. Nivel de actividad:
-   - Sedentario (×1,2) — oficina, poco movimiento
-   - Ligero (×1,375) — ejercicio 1–3 días/semana
-   - Moderado (×1,55) — 3–5 días/semana
-   - Activo (×1,725) — 6–7 días/semana
-   - Muy activo (×1,9) — trabajo físico + entreno
+6. Nivel de actividad. Desde la versión 0.4.1 la pregunta es «¿Cuánto ejercicio
+   vas a hacer?» (el que se piensa hacer, aunque todavía no se haya empezado):
+   - Ninguno (×1,2) — sin ejercicio, casi todo el día sentado
+   - 1 o 2 días por semana (×1,375)
+   - 3 a 5 días por semana (×1,55)
+   - 6 o 7 días por semana (×1,725)
+   - Todos los días y trabajo físico (×1,9)
 7. Objetivo: **bajar grasa** / **mantener** / **ganar músculo**.
 8. Resumen: "Tu meta es 2.150 kcal al día" → Empezar.
 
