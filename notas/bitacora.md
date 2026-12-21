@@ -7,6 +7,7 @@
 | 2026-12-21 | Prioridad: **todo** (calorías, macros —proteínas, carbohidratos, grasas— y progreso). Se construye por etapas. |
 | 2026-12-21 | App **personal** (yo y quizás mi pareja), **no comercial**. Sin cuentas ni servidor: datos en cada celular, con exportar/importar respaldo. |
 | 2026-12-21 | Nombre: aún sin decidir; Fitia es solo referencia, la app será distinta en nombre y diseño. Lista de ideas en decisiones abiertas. |
-| 2026-12-21 | Debe **funcionar sin internet** (por confirmar la redacción). |
+| 2026-12-21 | Debe **funcionar sin internet** (confirmado por escrito). |
 | 2026-12-21 | **Sin IA** por ahora: registro manual de comidas. Quizás en el futuro. |
 | 2026-12-21 | Se usará **solo en el celular** → diseño pensado para teléfono. |
+| 2026-12-21 | Nombre elegido: **Avocado** (por confirmar que no era "Bocado"). |

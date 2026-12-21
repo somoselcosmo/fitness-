@@ -1,4 +1,4 @@
-# fitness-
+# Avocado 🥑
 
 App personal de nutrición: calorías, comidas y progreso.
 
