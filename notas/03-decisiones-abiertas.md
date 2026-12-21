@@ -35,6 +35,24 @@ se anota la respuesta en [bitacora.md](bitacora.md) y se tacha aquí.
     - Falta decidir: ¿solo creatina o también otros suplementos (vitaminas, etc.)?
       ¿Quiere un recordatorio a una hora?
 
+15. **Subir de peso haciendo ejercicio** (idea nueva, sin programar). La meta de
+    unas 2.000 kcal salía baja porque el nivel de actividad «Casi nada» no cuenta
+    ejercicio. Arreglo que ya se puede hacer: en Ajustes → Actividad, escoger el
+    nivel con el ejercicio que se va a hacer (por ejemplo, «Moderado»: 3 a 5 días
+    por semana). Propuestas para la app:
+    - En la pregunta de actividad, aclarar que se cuente el ejercicio que se va a
+      empezar a hacer, no solo el de ahora.
+    - Escoger el **ritmo para subir**: hoy se suma un 10 % fijo (unos 200 a 300 kcal,
+      subida lenta). Opciones: despacio (≈ +250 kcal al día) o más rápido
+      (≈ +500 kcal al día).
+    - Con el registro de peso (ya planeado): si en 2 o 3 semanas el peso no sube,
+      sugerir subir la meta unas 200 kcal.
+    - Anotar el ejercicio de cada día y sumar esas calorías: más preciso en teoría,
+      pero las calorías quemadas que calculan relojes y apps suelen salir
+      exageradas, y habría que bajar el nivel de actividad para no contar el
+      ejercicio dos veces. Por ahora se propone no hacerlo.
+    - Falta decidir: ¿qué ritmo por defecto? ¿anotar el ejercicio o no?
+
 ## Técnica (ver [04-tecnologia.md](04-tecnologia.md))
 10. ~~¿PWA o nativa?~~ → **App web instalable (PWA)**, publicada en **GitHub Pages**.
 11. ~~¿Dónde se guardan los datos?~~ → **En el teléfono**, con exportar/importar respaldo.
