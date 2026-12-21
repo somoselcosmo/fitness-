@@ -15,6 +15,17 @@ se anota la respuesta en [bitacora.md](bitacora.md) y se tacha aquí.
 ## Diseño
 8. Estilo visual → **tonos verdes del aguacate** (propuesta en [06-diseno.md](06-diseno.md)). **Modo claro y oscuro** (sigue al del celular, con opción de cambiarlo en Ajustes).
 9. ¿Idioma? (asumo español)
+13. **Logo** → hay tres opciones (Clásico, Línea, Con hoja). Idea nueva: poder
+    escoger el logo en Ajustes. Lo que se averiguó:
+    - **Ícono del celular** (pantalla de inicio): lo fija el teléfono al instalar
+      la app y la app no lo puede cambiar por su cuenta. Sí se puede que la app
+      recuerde el logo elegido y lo use **la próxima vez que se instale**: para
+      cambiarlo habría que guardar una copia, quitar la app y volver a instalarla.
+      (Probado en el navegador Chrome de computador: cambia al logo elegido; falta
+      probar la instalación en el celular.)
+    - **Dentro de la app** sí cambia al instante, pero hoy el logo solo aparece en
+      la bienvenida; habría que mostrarlo en algún lugar más (por ejemplo, Ajustes).
+    - Falta decidir: ¿se hace la opción en Ajustes o se escoge un solo logo?
 
 ## Técnica (ver [04-tecnologia.md](04-tecnologia.md))
 10. ~~¿PWA o nativa?~~ → **App web instalable (PWA)**, publicada en **GitHub Pages**.
