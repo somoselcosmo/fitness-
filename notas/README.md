@@ -17,6 +17,7 @@ claras y las decisiones abiertas estén cerradas, pasamos a programar.
 | [04-tecnologia.md](04-tecnologia.md) | Opciones técnicas (cómo construirla) |
 | [05-alimentos-colombia.md](05-alimentos-colombia.md) | Alimentos y platos colombianos/paisas que debe traer la app |
 | [06-diseno.md](06-diseno.md) | Estilo visual: colores, tipografía, pantallas |
+| [07-etapa-1.md](07-etapa-1.md) | Detalle de la primera etapa: perfil, meta y pantalla Hoy |
 | [bitacora.md](bitacora.md) | Registro de lo que vamos decidiendo, con fecha |
 
 ## Cómo trabajamos

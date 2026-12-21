@@ -13,7 +13,7 @@ se anota la respuesta en [bitacora.md](bitacora.md) y se tacha aquí.
 7. ~~¿Algo con IA?~~ → **No por ahora.** El registro será manual. Se podría considerar más adelante.
 
 ## Diseño
-8. Estilo visual → **tonos verdes del aguacate** (propuesta en [06-diseno.md](06-diseno.md)). Falta: ¿modo claro, oscuro o ambos?
+8. Estilo visual → **tonos verdes del aguacate** (propuesta en [06-diseno.md](06-diseno.md)). **Modo claro y oscuro** (sigue al del celular, con opción de cambiarlo en Ajustes).
 9. ¿Idioma? (asumo español)
 
 ## Técnica (ver [04-tecnologia.md](04-tecnologia.md))
