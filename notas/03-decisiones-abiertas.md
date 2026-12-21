@@ -8,8 +8,8 @@ se anota la respuesta en [bitacora.md](bitacora.md) y se tacha aquí.
 2. ¿Solo para mí o para varias personas (con cuentas de usuario)?
 3. ¿Dónde la voy a usar? ¿Celular, computadora o ambos?
 4. ¿Necesita funcionar sin internet?
-5. ¿En qué país vivo / qué comidas como normalmente? (define la base de alimentos)
-6. ¿Qué es lo **más importante** para mí: contar calorías, que me arme el menú, o ver progreso?
+5. ~~¿En qué país vivo / qué comidas como?~~ → **Medellín, Colombia**. Base de alimentos colombiana (ver [05-alimentos-colombia.md](05-alimentos-colombia.md)).
+6. ~~¿Qué es lo más importante?~~ → **Todo**: calorías, macros y progreso. Falta decidir el **orden** en que se construye (propuesta en [02-funcionalidades.md](02-funcionalidades.md)).
 7. ¿Quiero algo con IA (foto de comida, asistente) o lo dejamos fuera?
 
 ## Diseño

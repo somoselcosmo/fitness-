@@ -2,6 +2,15 @@
 
 Leyenda: ✅ MVP (primera versión) · 🔜 después · ❓ por decidir
 
+## Orden propuesto de construcción
+Como todo es importante, lo hacemos por etapas para que la app sirva desde el principio:
+
+1. **Perfil + meta diaria**: calorías y los 3 macronutrientes (proteínas, carbohidratos, grasas).
+2. **Diario de comidas** con alimentos colombianos → ya se puede usar todos los días.
+3. **Progreso**: peso y gráfica.
+4. **Plan de comidas** automático y lista de mercado.
+5. Extras (agua, recordatorios, IA…).
+
 ## 1. Perfil y objetivo
 - ✅ Datos básicos: edad, sexo, altura, peso, nivel de actividad.
 - ✅ Objetivo: bajar grasa / mantener / ganar músculo.
@@ -21,7 +30,8 @@ Leyenda: ✅ MVP (primera versión) · 🔜 después · ❓ por decidir
 ## 3. Base de datos de alimentos
 - ✅ Alimentos comunes con calorías y macros por 100 g.
 - ✅ Poder crear mis propios alimentos.
-- ❓ Fuente de datos: USDA, Open Food Facts, tabla local (ej. de mi país)…
+- ✅ Fuente principal: alimentos colombianos (Tabla de Composición de Alimentos Colombianos del ICBF) + platos típicos paisas.
+- 🔜 Open Food Facts para productos empacados (código de barras).
 - 🔜 Recetas propias (suma de ingredientes).
 
 ## 4. Plan de comidas
