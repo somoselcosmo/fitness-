@@ -24,14 +24,15 @@ se anota la respuesta en [bitacora.md](bitacora.md) y se tacha aquí.
       elegido y lo usa **la próxima vez que se instale**; en Ajustes explica los
       pasos (guardar una copia, quitar la app y volver a instalarla).
 
-14. **Batidos de proteína y creatina** (idea nueva, sin programar). Propuesta:
-    - **Batido de proteína**: hoy ya se puede anotar con «Crear alimento», copiando
-      la etiqueta del tarro (por scoop). Mejora: traer en la base una proteína en
-      polvo genérica (1 scoop de 30 g ≈ 120 kcal, 24 g de proteína) y la porción
-      «scoop», para anotarla en un toque y que sume a calorías y proteínas.
-    - **Creatina**: casi no tiene calorías, así que no cambia la meta. Lo útil es
-      **recordar tomarla cada día**: una lista de «Suplementos» en Hoy para
-      marcarla con un toque, con su racha de días.
+14. **Batidos de proteína y creatina**.
+    - ~~Proteína en la base~~ → hecho en la versión 0.4.1: «Proteína en polvo
+      (whey)» por scoop de 30 g (120 kcal, 23 g de proteína) y «Batido de proteína
+      con leche entera» (un vaso con 1 scoop: 272 kcal, 31 g de proteína). Si la
+      marca propia es muy distinta, se crea como alimento propio con su etiqueta.
+    - ~~Creatina en la base~~ → hecho en la 0.4.1: se puede anotar (5 g, 0 kcal)
+      para llevar la cuenta de los días que se toma.
+    - Sigue abierto: **recordar tomarla cada día** con una lista de «Suplementos»
+      en Hoy para marcarla con un toque, con su racha de días.
     - Falta decidir: ¿solo creatina o también otros suplementos (vitaminas, etc.)?
       ¿Quiere un recordatorio a una hora?
 

@@ -20,3 +20,5 @@
 | 2026-12-21 | Logo: se propusieron tres opciones nuevas; falta elegir. |
 | 2026-12-21 | Logo: **se escoge en Ajustes** entre Clásico (el de fábrica), Línea y Con hoja (versión 0.4.0). El ícono del celular cambia al volver a instalar la app. |
 | 2026-12-21 | La pregunta de actividad pasa a ser **«¿Cuánto ejercicio vas a hacer?»**: cuenta el ejercicio que se piensa hacer, aunque todavía no se haya empezado (versión 0.4.1). En Ajustes se llama «Ejercicio». |
+| 2026-12-21 | En la primera pantalla se puede **«Restaurar una copia»** sin crear el perfil antes (útil al reinstalar o al cambiar de celular). Versión 0.4.1. |
+| 2026-12-21 | Alimentos nuevos (versión 0.4.1): proteína en polvo (whey), batido de proteína con leche, creatina, maní, mantequilla de maní y almendras. |

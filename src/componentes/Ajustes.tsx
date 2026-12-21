@@ -294,7 +294,7 @@ export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlim
             <li>Abre Avocado en el navegador, con el enlace de siempre, y revisa en Ajustes que esté el logo que quieres.</li>
             <li>En el menú del navegador, toca «Instalar app» o «Agregar a la pantalla de inicio».</li>
           </ol>
-          <p className="nota">Si al abrirla no ves tus datos, recupéralos en Ajustes con «Restaurar una copia».</p>
+          <p className="nota">Si al abrirla te pide crear tu perfil, toca «Restaurar una copia» en esa primera pantalla.</p>
         </Hoja>
       )}
 

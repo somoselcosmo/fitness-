@@ -35,6 +35,8 @@ const FRU = 'Frutas';
 const BEB = 'Bebidas';
 const GRS = 'Grasas, salsas y dulces';
 const TIP = 'Platos típicos';
+const SUP = 'Suplementos';
+const SEC = 'Maní y frutos secos';
 
 export const ALIMENTOS: Alimento[] = [
   // Cereales y panes
@@ -141,6 +143,17 @@ export const ALIMENTOS: Alimento[] = [
   a('panela', 'Panela', GRS, 360, 0.4, 90, 0.1, [['cucharada', 15]]),
   a('arequipe', 'Arequipe', GRS, 315, 6.8, 55, 7.4, [['cucharada', 20]]),
   a('bocadillo', 'Bocadillo', GRS, 300, 0.5, 75, 0.1, [['bocadillo', 25]]),
+
+  // Maní y frutos secos (dan muchas calorías en poco espacio: útiles para subir de peso)
+  a('mani', 'Maní tostado', SEC, 585, 24, 21, 50, [['puñado', 30]]),
+  a('mantequilla-mani', 'Mantequilla de maní', SEC, 588, 25, 20, 50, [['cucharada', 16]]),
+  a('almendras', 'Almendras', SEC, 579, 21, 22, 50, [['puñado', 28]]),
+
+  // Suplementos. Proteína whey genérica: revisa la etiqueta de tu marca y, si cambia mucho, créala como alimento propio.
+  // El batido es 1 scoop (30 g) con un vaso de leche entera (250 ml).
+  a('proteina-whey', 'Proteína en polvo (whey)', SUP, 400, 78, 8, 6, [['scoop', 30]]),
+  a('batido-proteina', 'Batido de proteína con leche entera', SUP, 97, 11.2, 5.1, 3.6, [['vaso con 1 scoop', 280]]),
+  a('creatina', 'Creatina', SUP, 0, 0, 0, 0, [['porción', 5]]),
 
   // Platos típicos (estimaciones de preparación casera)
   a('bandeja-paisa', 'Bandeja paisa', TIP, 200, 9, 18, 10.5, [['plato completo', 750]]),

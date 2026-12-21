@@ -50,8 +50,19 @@ básicas.
   los días y trabajo físico. En Ajustes se llama «Ejercicio» y la meta se
   recalcula al cambiarlo.
 
+## Restaurar una copia desde el inicio (versión 0.4.1)
+- Al reinstalar la app o estrenar celular, si no hay datos, la primera pantalla
+  tiene «Restaurar una copia» debajo de «Crear mi perfil». Antes había que crear
+  un perfil de mentiras para llegar a Ajustes y restaurar.
+
+## Alimentos para entrenar (versión 0.4.1)
+- Suplementos: proteína en polvo (whey, por scoop), batido de proteína con leche
+  entera y creatina (0 kcal, para anotar los días que se toma).
+- Maní y frutos secos: maní tostado, mantequilla de maní y almendras. Dan muchas
+  calorías en poco espacio, útiles para subir de peso.
+
 ## Cómo se probó
-- Pruebas automáticas de los cálculos y de los logos (27 pruebas).
+- Pruebas automáticas de los cálculos, los logos y los alimentos nuevos (30 pruebas).
 - Recorrido completo en un celular simulado (tamaño Pixel 7), en modo claro y
   oscuro, incluyendo el teclado abierto.
 

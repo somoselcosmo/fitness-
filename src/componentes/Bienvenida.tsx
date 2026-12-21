@@ -1,9 +1,12 @@
 import { useRef, useState, type FormEvent } from 'react';
+import { aplicarRespaldo, leerRespaldo, type DatosRestaurados } from '../lib/almacen';
 import { calcularMeta, edad, AJUSTE_OBJETIVO, MINIMO_KCAL } from '../lib/calculos';
 import { entero } from '../lib/formato';
 import { useCapa } from '../lib/useCapa';
 import type { Actividad, Objetivo, Perfil, Sexo } from '../lib/tipos';
+import Confirmar from './Confirmar';
 import Icono from './Icono';
+import { useAviso } from './aviso';
 import { RUTA_AGUACATE } from './MedidorAguacate';
 import {
   ACTIVIDADES, AYUDA_EJERCICIO, EDAD_MINIMA, ListaOpciones, OBJETIVOS, OPCIONES_SEXO, PREGUNTA_EJERCICIO,
@@ -12,6 +15,8 @@ import {
 
 interface Props {
   alTerminar: (p: Perfil) => void;
+  /** Para quien ya tiene una copia de sus datos (celular nuevo o app reinstalada). */
+  alRestaurar: (d: DatosRestaurados) => void;
 }
 
 type Borrador = {
@@ -33,8 +38,12 @@ const INICIALES: Record<Sexo, { alturaCm: number; pesoKg: number }> = {
   hombre: { alturaCm: 172, pesoKg: 70 },
 };
 
-export default function Bienvenida({ alTerminar }: Props) {
+export default function Bienvenida({ alTerminar, alRestaurar }: Props) {
+  const avisar = useAviso();
   const [paso, setPaso] = useState(0);
+  const archivo = useRef<HTMLInputElement>(null);
+  const [copia, setCopia] = useState<DatosRestaurados | null>(null);
+  const [errorCopia, setErrorCopia] = useState('');
   /** Para animar el paso desde la izquierda cuando se retrocede */
   const [atras, setAtras] = useState(false);
   const [b, setB] = useState<Borrador>({ nombre: '', nacimiento: fechaPorDefecto(), alturaCm: 168, pesoKg: 65 });
@@ -92,6 +101,20 @@ export default function Bienvenida({ alTerminar }: Props) {
     const desde = paso;
     setAtras(false);
     window.setTimeout(() => setPaso((p) => (p === desde ? p + 1 : p)), 220);
+  };
+
+  const elegirArchivo = async (f?: File) => {
+    if (!f) return;
+    setErrorCopia('');
+    try {
+      const d = leerRespaldo(await f.text());
+      if (!d.perfil) throw new Error('Esa copia no tiene los datos de tu perfil. Elige otra o crea tu perfil.');
+      setCopia(d);
+    } catch (e) {
+      setErrorCopia(e instanceof Error ? e.message : 'No se pudo leer el archivo.');
+    } finally {
+      if (archivo.current) archivo.current.value = '';
+    }
   };
 
   const textoBoton = actual === 'inicio' ? 'Crear mi perfil' : actual === 'resumen' ? 'Empezar a registrar' : 'Siguiente';
@@ -213,7 +236,37 @@ export default function Bienvenida({ alTerminar }: Props) {
         <button type="submit" className="boton-principal" disabled={!valido[actual]}>
           {textoBoton}
         </button>
+        {actual === 'inicio' && (
+          <>
+            <button type="button" className="boton-texto" onClick={() => archivo.current?.click()}>
+              <Icono nombre="subir" tamano={18} />
+              Restaurar una copia
+            </button>
+            <input
+              ref={archivo}
+              type="file"
+              accept="application/json,.json"
+              hidden
+              onChange={(e) => elegirArchivo(e.target.files?.[0])}
+            />
+            {errorCopia && <p className="error" role="alert">{errorCopia}</p>}
+          </>
+        )}
       </footer>
+
+      {copia?.perfil && (
+        <Confirmar
+          titulo="¿Restaurar esta copia?"
+          texto={`Se cargan los datos de ${copia.perfil.nombre}: ${copia.registros.length} alimentos anotados y ${copia.alimentosPropios.length} creados por ti.`}
+          accion="Restaurar"
+          alConfirmar={() => {
+            aplicarRespaldo(copia);
+            alRestaurar(copia);
+            avisar({ texto: 'Copia restaurada' });
+          }}
+          alCerrar={() => setCopia(null)}
+        />
+      )}
     </form>
   );
 }

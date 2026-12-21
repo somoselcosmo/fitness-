@@ -57,3 +57,22 @@ describe('utilidades', () => {
     expect(aISO(new Date(2026, 0, 5))).toBe('2026-01-05');
   });
 });
+
+describe('alimentos para entrenar', () => {
+  it('se encuentran la proteína, el batido y la creatina', () => {
+    expect(buscar(ALIMENTOS, 'proteina').map((a) => a.id)).toEqual(expect.arrayContaining(['proteina-whey', 'batido-proteina']));
+    expect(buscar(ALIMENTOS, 'batido')[0].id).toBe('batido-proteina');
+    expect(buscar(ALIMENTOS, 'creatina')[0].id).toBe('creatina');
+    expect(buscar(ALIMENTOS, 'mani').map((a) => a.id)).toEqual(expect.arrayContaining(['mani', 'mantequilla-mani']));
+  });
+  it('un scoop de proteína da unas 120 kcal y 23 g de proteína', () => {
+    const whey = ALIMENTOS.find((a) => a.id === 'proteina-whey')!;
+    const r = crearRegistro(whey, '2026-12-21', 'snacks', 'scoop', 1);
+    expect(r.kcal).toBeCloseTo(120);
+    expect(r.proteinas).toBeCloseTo(23.4);
+  });
+  it('la creatina se puede anotar aunque no tenga calorías', () => {
+    const creatina = ALIMENTOS.find((a) => a.id === 'creatina')!;
+    expect(crearRegistro(creatina, '2026-12-21', 'desayuno', 'porción', 1).kcal).toBe(0);
+  });
+});

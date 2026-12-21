@@ -124,7 +124,7 @@ function Aplicacion() {
     setPropios(d.alimentosPropios);
   };
 
-  if (!perfil) return <Bienvenida alTerminar={cambiarPerfil} />;
+  if (!perfil) return <Bienvenida alTerminar={cambiarPerfil} alRestaurar={restaurar} />;
 
   const meta = calcularMeta(perfil);
   const alimentoDe = (r: Registro) => alimentos.find((a) => a.id === r.alimentoId);

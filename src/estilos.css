@@ -1587,6 +1587,17 @@ svg {
   width: 100%;
 }
 
+/* «Restaurar una copia», debajo de «Crear mi perfil» en la primera pantalla. */
+.bienvenida-pie .boton-texto {
+  display: flex;
+  margin: 8px auto 0;
+}
+
+.bienvenida-pie .error {
+  margin-top: 4px;
+  text-align: center;
+}
+
 /* Primera pantalla */
 
 .paso-inicio {

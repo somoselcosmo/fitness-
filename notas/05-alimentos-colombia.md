@@ -30,6 +30,10 @@ Que se pueda registrar sin pesar todo: "1 arepa mediana", "1 taza de arroz",
 ### Bebidas
 - Chocolate, café / tinto, aguapanela, jugos naturales (en agua y en leche), avena, gaseosa, cerveza.
 
+### Para entrenar (versión 0.4.1)
+- Suplementos: proteína en polvo (whey), batido de proteína con leche, creatina.
+- Maní y frutos secos: maní tostado, mantequilla de maní, almendras.
+
 ## Ideas
 - Marcar alimentos por **macro principal** (alto en proteína, en carbohidratos, en grasa) para aprender a armar el plato.
 - Sugerir cambios: "esta comida está alta en grasa; prueba X".
