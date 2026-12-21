@@ -25,7 +25,7 @@ Como todo es importante, lo hacemos por etapas para que la app sirva desde el pr
 - ✅ Copiar comida de un día anterior.
 - 🔜 Alimentos y recetas favoritas.
 - 🔜 Escanear código de barras.
-- ❓ Registrar por foto con IA.
+- 🔜 Registrar por foto con IA (descartado por ahora; quizás más adelante).
 
 ## 3. Base de datos de alimentos
 - ✅ Alimentos comunes con calorías y macros por 100 g.
@@ -50,4 +50,4 @@ Como todo es importante, lo hacemos por etapas para que la app sirva desde el pr
 - 🔜 Registro de agua.
 - 🔜 Recordatorios.
 - ❓ Ejercicio / pasos.
-- ❓ Asistente con IA (preguntas sobre nutrición, sugerencias).
+- 🔜 Asistente con IA (descartado por ahora; quizás más adelante).
