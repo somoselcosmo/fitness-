@@ -59,17 +59,29 @@ export interface DatosRestaurados {
   alimentosPropios: Alimento[];
 }
 
-/** Acepta respaldos de la versión 1 (solo perfil) y 2. */
-export function restaurarRespaldo(texto: string): DatosRestaurados {
-  const datos = JSON.parse(texto) as Partial<Respaldo>;
-  if (datos.app !== 'avocado') throw new Error('El archivo no es un respaldo de Avocado.');
-  const r: DatosRestaurados = {
+/** Lee y revisa un archivo de copia. Acepta copias de la versión 1 (solo perfil) y 2. */
+export function leerRespaldo(texto: string): DatosRestaurados {
+  let datos: Partial<Respaldo>;
+  try {
+    datos = JSON.parse(texto) as Partial<Respaldo>;
+  } catch {
+    throw new Error('No se pudo leer el archivo. Elige el archivo .json que guardó Avocado.');
+  }
+  if (datos?.app !== 'avocado') throw new Error('Ese archivo no es una copia de Avocado.');
+  return {
     perfil: datos.perfil ?? null,
     registros: Array.isArray(datos.registros) ? datos.registros : [],
     alimentosPropios: Array.isArray(datos.alimentosPropios) ? datos.alimentosPropios : [],
   };
-  guardarPerfil(r.perfil);
-  guardarRegistros(r.registros);
-  guardarPropios(r.alimentosPropios);
-  return r;
 }
+
+/** Reemplaza los datos guardados por los de una copia. */
+export function aplicarRespaldo(d: DatosRestaurados) {
+  guardarPerfil(d.perfil);
+  guardarRegistros(d.registros);
+  guardarPropios(d.alimentosPropios);
+}
+
+const CLAVE_ULTIMA_COPIA = 'avocado.ultimaCopia';
+export const leerUltimaCopia = () => localStorage.getItem(CLAVE_ULTIMA_COPIA);
+export const guardarUltimaCopia = (iso: string) => localStorage.setItem(CLAVE_ULTIMA_COPIA, iso);

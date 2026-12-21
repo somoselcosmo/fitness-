@@ -1,145 +1,394 @@
 import { useRef, useState } from 'react';
-import { crearRespaldo, restaurarRespaldo, type DatosRestaurados } from '../lib/almacen';
-import { calcularMeta } from '../lib/calculos';
-import { hoyISO } from '../lib/fechas';
-import type { Perfil, Tema } from '../lib/tipos';
-import { ACTIVIDADES, OBJETIVOS, formatoNumero } from './textos';
+import {
+  aplicarRespaldo, crearRespaldo, guardarUltimaCopia, leerRespaldo, leerUltimaCopia, type DatosRestaurados,
+} from '../lib/almacen';
+import { AJUSTE_OBJETIVO, calcularMeta, edad } from '../lib/calculos';
+import { haceCuanto, hoyISO } from '../lib/fechas';
+import { decimal, entero } from '../lib/formato';
+import { nutrientesDe } from '../lib/nutricion';
+import type { Alimento, Perfil, Tema } from '../lib/tipos';
+import Confirmar from './Confirmar';
+import Hoja from './Hoja';
+import Icono from './Icono';
+import { useAviso } from './aviso';
+import {
+  ACTIVIDADES, EDAD_MINIMA, ListaOpciones, OBJETIVOS, OPCIONES_SEXO, SelectorAltura, SelectorFecha, SelectorPeso,
+} from './selectores';
 
 interface Props {
   perfil: Perfil;
   alCambiarPerfil: (p: Perfil | null) => void;
+  propios: Alimento[];
+  alBorrarAlimento: (a: Alimento) => void;
   alRestaurar: (d: DatosRestaurados) => void;
   tema: Tema;
   alCambiarTema: (t: Tema) => void;
 }
 
-export default function Ajustes({ perfil, alCambiarPerfil, alRestaurar, tema, alCambiarTema }: Props) {
-  const [mensaje, setMensaje] = useState('');
-  // Cambia al importar un respaldo para que los campos muestren los datos nuevos.
-  const [version, setVersion] = useState(0);
+type Campo = 'nombre' | 'sexo' | 'nacimiento' | 'altura' | 'peso' | 'actividad' | 'objetivo' | 'meta';
+
+export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlimento, alRestaurar, tema, alCambiarTema }: Props) {
+  const avisar = useAviso();
+  const [editando, setEditando] = useState<Campo | null>(null);
+  const [viendoPropios, setViendoPropios] = useState(false);
+  const [borrandoTodo, setBorrandoTodo] = useState(false);
+  const [copiaPendiente, setCopiaPendiente] = useState<DatosRestaurados | null>(null);
+  const [errorCopia, setErrorCopia] = useState('');
+  const [ultimaCopia, setUltimaCopia] = useState(leerUltimaCopia);
   const archivo = useRef<HTMLInputElement>(null);
   const meta = calcularMeta(perfil);
-  const calculada = calcularMeta({ ...perfil, metaManualKcal: undefined }).kcal;
-  const cambiar = (c: Partial<Perfil>) => alCambiarPerfil({ ...perfil, ...c });
+
+  const filas: { campo: Campo; etiqueta: string; valor: string }[] = [
+    { campo: 'nombre', etiqueta: 'Nombre', valor: perfil.nombre },
+    { campo: 'sexo', etiqueta: 'Sexo', valor: perfil.sexo === 'mujer' ? 'Mujer' : 'Hombre' },
+    { campo: 'nacimiento', etiqueta: 'Edad', valor: `${edad(perfil.nacimiento)} años` },
+    { campo: 'altura', etiqueta: 'Altura', valor: `${perfil.alturaCm} cm` },
+    { campo: 'peso', etiqueta: 'Peso', valor: `${decimal(perfil.pesoKg)} kg` },
+    { campo: 'actividad', etiqueta: 'Actividad', valor: ACTIVIDADES.find((a) => a.valor === perfil.actividad)!.titulo },
+    { campo: 'objetivo', etiqueta: 'Objetivo', valor: OBJETIVOS.find((o) => o.valor === perfil.objetivo)!.titulo },
+  ];
+
+  const guardarCambio = (cambio: Partial<Perfil>) => {
+    const nuevo = { ...perfil, ...cambio };
+    const nuevaMeta = calcularMeta(nuevo).kcal;
+    alCambiarPerfil(nuevo);
+    setEditando(null);
+    avisar({ texto: nuevaMeta !== meta.kcal ? `Guardado. Tu meta ahora es ${entero(nuevaMeta)} kcal` : 'Guardado' });
+  };
 
   const exportar = () => {
     const blob = new Blob([JSON.stringify(crearRespaldo(), null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `avocado-respaldo-${hoyISO()}.json`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-    setMensaje('Respaldo descargado.');
+    const enlace = document.createElement('a');
+    enlace.href = URL.createObjectURL(blob);
+    enlace.download = `avocado-copia-${hoyISO()}.json`;
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    window.setTimeout(() => URL.revokeObjectURL(enlace.href), 2000);
+    const ahora = new Date().toISOString();
+    guardarUltimaCopia(ahora);
+    setUltimaCopia(ahora);
+    avisar({ texto: 'Copia guardada en Descargas' });
   };
 
-  const importar = async (f?: File) => {
+  const elegirArchivo = async (f?: File) => {
     if (!f) return;
+    setErrorCopia('');
     try {
-      alRestaurar(restaurarRespaldo(await f.text()));
-      setVersion((v) => v + 1);
-      setMensaje('Respaldo restaurado.');
+      setCopiaPendiente(leerRespaldo(await f.text()));
     } catch (e) {
-      setMensaje(e instanceof Error ? e.message : 'No se pudo leer el archivo.');
+      setErrorCopia(e instanceof Error ? e.message : 'No se pudo leer el archivo.');
+    } finally {
+      if (archivo.current) archivo.current.value = '';
     }
   };
 
+  const ajuste = Math.round(AJUSTE_OBJETIVO[perfil.objetivo] * 100);
+
   return (
     <>
-      <header className="encabezado"><h1>Ajustes</h1></header>
+      <header className="encabezado">
+        <h1>Ajustes</h1>
+      </header>
 
-      <div key={version}>
-      <section className="tarjeta">
-        <h3>Mi perfil</h3>
-        <label className="fila">
-          <span>Peso (kg)</span>
-          <input
-            className="campo pequeno"
-            inputMode="decimal"
-            defaultValue={perfil.pesoKg}
-            onBlur={(e) => {
-              const v = Number(e.target.value.replace(',', '.'));
-              if (v >= 30 && v <= 300) cambiar({ pesoKg: v });
-              else e.target.value = String(perfil.pesoKg);
-            }}
-          />
-        </label>
-        <label className="fila">
-          <span>Altura (cm)</span>
-          <input
-            className="campo pequeno"
-            inputMode="numeric"
-            defaultValue={perfil.alturaCm}
-            onBlur={(e) => {
-              const v = Number(e.target.value);
-              if (v >= 100 && v <= 250) cambiar({ alturaCm: v });
-              else e.target.value = String(perfil.alturaCm);
-            }}
-          />
-        </label>
-        <label className="fila">
-          <span>Actividad</span>
-          <select className="campo pequeno" value={perfil.actividad} onChange={(e) => cambiar({ actividad: e.target.value as Perfil['actividad'] })}>
-            {ACTIVIDADES.map((a) => <option key={a.valor} value={a.valor}>{a.titulo}</option>)}
-          </select>
-        </label>
-        <label className="fila">
-          <span>Objetivo</span>
-          <select className="campo pequeno" value={perfil.objetivo} onChange={(e) => cambiar({ objetivo: e.target.value as Perfil['objetivo'] })}>
-            {OBJETIVOS.map((o) => <option key={o.valor} value={o.valor}>{o.titulo}</option>)}
-          </select>
-        </label>
+      <section className="grupo" aria-labelledby="titulo-perfil">
+        <h2 id="titulo-perfil">Tu perfil</h2>
+        <ul className="filas">
+          {filas.map((f) => (
+            <li key={f.campo}>
+              <button className="fila" onClick={() => setEditando(f.campo)}>
+                <span className="fila-etiqueta">{f.etiqueta}</span>
+                <span className="fila-valor">{f.valor}</span>
+                <Icono nombre="adelante" tamano={18} />
+              </button>
+            </li>
+          ))}
+        </ul>
       </section>
 
-      <section className="tarjeta">
-        <h3>Mi meta</h3>
-        <p className="suave">
-          Calculada: {formatoNumero(calculada)} kcal · Proteínas {meta.proteinasG} g · Carbohidratos {meta.carbohidratosG} g · Grasas {meta.grasasG} g
-        </p>
-        <label className="fila">
-          <span>Meta a mano (kcal)</span>
-          <input
-            className="campo pequeno"
-            inputMode="numeric"
-            placeholder="Automática"
-            defaultValue={perfil.metaManualKcal ?? ''}
-            onBlur={(e) => {
-              const v = Number(e.target.value);
-              cambiar({ metaManualKcal: e.target.value && v >= 800 && v <= 6000 ? v : undefined });
-              if (!(v >= 800 && v <= 6000)) e.target.value = '';
-            }}
-          />
-        </label>
+      <section className="grupo" aria-labelledby="titulo-meta">
+        <h2 id="titulo-meta">Tu meta</h2>
+        <div className="tarjeta-meta">
+          <p className="tarjeta-meta-cifra">
+            <strong>{entero(meta.kcal)}</strong> kcal al día
+          </p>
+          <div className="macros-meta">
+            <div className="macro-meta proteina"><strong>{meta.proteinasG} g</strong><span>Proteínas</span></div>
+            <div className="macro-meta carbo"><strong>{meta.carbohidratosG} g</strong><span>Carbohidratos</span></div>
+            <div className="macro-meta grasa"><strong>{meta.grasasG} g</strong><span>Grasas</span></div>
+          </div>
+          <p className="nota">
+            {meta.manual
+              ? `Pusiste esta meta a mano. La calculada para ti es ${entero(meta.calculadaKcal)} kcal.`
+              : `Gastas unas ${entero(meta.gasto)} kcal al día${ajuste ? ` y le ${ajuste > 0 ? 'sumamos' : 'restamos'} un ${Math.abs(ajuste)} % por tu objetivo` : ''}${meta.minimoAplicado ? '. La subimos al mínimo recomendado' : ''}.`}
+          </p>
+          <button className="boton-secundario" onClick={() => setEditando('meta')}>
+            Cambiar la meta
+          </button>
+        </div>
       </section>
-      </div>
 
-      <section className="tarjeta">
-        <h3>Apariencia</h3>
-        <div className="segmentado">
-          {([['sistema', 'Como el celular'], ['claro', 'Claro'], ['oscuro', 'Oscuro']] as [Tema, string][]).map(([t, texto]) => (
-            <button key={t} className={tema === t ? 'activa' : ''} onClick={() => alCambiarTema(t)}>{texto}</button>
+      <section className="grupo" aria-labelledby="titulo-apariencia">
+        <h2 id="titulo-apariencia">Apariencia</h2>
+        <div className="segmentado" role="radiogroup" aria-labelledby="titulo-apariencia">
+          {(
+            [
+              ['sistema', 'Automático'],
+              ['claro', 'Claro'],
+              ['oscuro', 'Oscuro'],
+            ] as [Tema, string][]
+          ).map(([t, texto]) => (
+            <button key={t} role="radio" aria-checked={tema === t} className={tema === t ? 'activa' : ''} onClick={() => alCambiarTema(t)}>
+              {texto}
+            </button>
           ))}
         </div>
       </section>
 
-      <section className="tarjeta">
-        <h3>Copia de seguridad</h3>
-        <p className="suave">Tus datos solo están en este celular. Guarda un respaldo de vez en cuando.</p>
-        <div className="botones">
-          <button className="boton-secundario" onClick={exportar}>Exportar</button>
-          <button className="boton-secundario" onClick={() => archivo.current?.click()}>Importar</button>
-          <input ref={archivo} type="file" accept="application/json" hidden onChange={(e) => importar(e.target.files?.[0])} />
-        </div>
-        {mensaje && <p className="nota">{mensaje}</p>}
+      <section className="grupo" aria-labelledby="titulo-datos">
+        <h2 id="titulo-datos">Tus datos</h2>
+        <ul className="filas">
+          <li>
+            <button className="fila" onClick={() => setViendoPropios(true)}>
+              <span className="fila-etiqueta">Alimentos creados por ti</span>
+              <span className="fila-valor">{propios.length}</span>
+              <Icono nombre="adelante" tamano={18} />
+            </button>
+          </li>
+          <li>
+            <button className="fila" onClick={exportar}>
+              <Icono nombre="descargar" tamano={20} />
+              <span className="fila-etiqueta">
+                Guardar una copia
+                <small>{ultimaCopia ? `Última copia: ${haceCuanto(ultimaCopia)}` : 'Aún no has guardado ninguna'}</small>
+              </span>
+            </button>
+          </li>
+          <li>
+            <button className="fila" onClick={() => archivo.current?.click()}>
+              <Icono nombre="subir" tamano={20} />
+              <span className="fila-etiqueta">
+                Restaurar una copia
+                <small>Para pasar tus datos a otro celular</small>
+              </span>
+            </button>
+          </li>
+        </ul>
+        <input ref={archivo} type="file" accept="application/json,.json" hidden onChange={(e) => elegirArchivo(e.target.files?.[0])} />
+        {errorCopia && <p className="error" role="alert">{errorCopia}</p>}
+        <p className="nota">Tus datos solo están en este celular. Guarda una copia de vez en cuando por si lo cambias o lo pierdes.</p>
       </section>
 
-      <section className="tarjeta">
-        <button
-          className="boton-peligro"
-          onClick={() => confirm('¿Borrar tu perfil y todo tu diario de comidas? Haz un respaldo antes si lo quieres conservar.') && alCambiarPerfil(null)}
-        >
-          Borrar todo y empezar de nuevo
-        </button>
+      <section className="grupo" aria-labelledby="titulo-acerca">
+        <h2 id="titulo-acerca">Sobre Avocado</h2>
+        <p className="nota">
+          Versión {__VERSION__}. Las calorías de los alimentos son aproximadas y la meta es una estimación: no reemplaza a un
+          profesional de la salud.
+        </p>
       </section>
+
+      <button className="boton-texto peligro borrar-todo" onClick={() => setBorrandoTodo(true)}>
+        <Icono nombre="papelera" tamano={18} />
+        Borrar todo y empezar de nuevo
+      </button>
+
+      {editando && editando !== 'meta' && (
+        <EditarCampo campo={editando} perfil={perfil} alGuardar={guardarCambio} alCerrar={() => setEditando(null)} />
+      )}
+      {editando === 'meta' && (
+        <EditarMeta perfil={perfil} calculada={meta.calculadaKcal} alGuardar={guardarCambio} alCerrar={() => setEditando(null)} />
+      )}
+
+      {viendoPropios && (
+        <Hoja titulo="Alimentos creados por ti" alCerrar={() => setViendoPropios(false)}>
+          {propios.length === 0 ? (
+            <p className="nota">Todavía no has creado alimentos. Puedes crearlos desde el buscador, copiando los datos de la etiqueta.</p>
+          ) : (
+            <ul className="filas">
+              {propios.map((a) => {
+                const p = a.porciones[0];
+                return (
+                  <li key={a.id} className="fila fija">
+                    <span className="fila-etiqueta">
+                      {a.nombre}
+                      <small>
+                        1 {p.nombre} ({p.gramos} g): {entero(nutrientesDe(a, p.gramos).kcal)} kcal
+                      </small>
+                    </span>
+                    <button className="boton-icono" onClick={() => alBorrarAlimento(a)} aria-label={`Borrar ${a.nombre}`}>
+                      <Icono nombre="papelera" tamano={20} />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </Hoja>
+      )}
+
+      {copiaPendiente && (
+        <Confirmar
+          titulo="¿Restaurar esta copia?"
+          texto={`Tus datos actuales se reemplazan por los de la copia${
+            copiaPendiente.perfil ? ` de ${copiaPendiente.perfil.nombre}` : ''
+          }: ${copiaPendiente.registros.length} alimentos anotados y ${copiaPendiente.alimentosPropios.length} creados por ti.`}
+          accion="Restaurar"
+          alConfirmar={() => {
+            aplicarRespaldo(copiaPendiente);
+            alRestaurar(copiaPendiente);
+            setCopiaPendiente(null);
+            avisar({ texto: 'Copia restaurada' });
+          }}
+          alCerrar={() => setCopiaPendiente(null)}
+        />
+      )}
+
+      {borrandoTodo && (
+        <Confirmar
+          titulo="¿Borrar todo?"
+          texto="Se borran tu perfil, tu diario y los alimentos que creaste. Si quieres conservarlos, guarda una copia antes."
+          accion="Borrar todo"
+          peligro
+          alConfirmar={() => {
+            setBorrandoTodo(false);
+            alCambiarPerfil(null);
+          }}
+          alCerrar={() => setBorrandoTodo(false)}
+        />
+      )}
     </>
+  );
+}
+
+const TITULOS: Record<Exclude<Campo, 'meta'>, string> = {
+  nombre: 'Tu nombre',
+  sexo: 'Sexo',
+  nacimiento: 'Fecha de nacimiento',
+  altura: 'Altura',
+  peso: 'Peso',
+  actividad: '¿Cuánto te mueves?',
+  objetivo: '¿Qué quieres lograr?',
+};
+
+function EditarCampo({
+  campo, perfil, alGuardar, alCerrar,
+}: {
+  campo: Exclude<Campo, 'meta'>;
+  perfil: Perfil;
+  alGuardar: (c: Partial<Perfil>) => void;
+  alCerrar: () => void;
+}) {
+  const [b, setB] = useState(perfil);
+  const valido =
+    campo === 'nombre' ? b.nombre.trim().length > 0 : campo === 'nacimiento' ? edad(b.nacimiento) >= EDAD_MINIMA : true;
+  const cambio = (): Partial<Perfil> => {
+    switch (campo) {
+      case 'nombre': return { nombre: b.nombre.trim() };
+      case 'sexo': return { sexo: b.sexo };
+      case 'nacimiento': return { nacimiento: b.nacimiento };
+      case 'altura': return { alturaCm: b.alturaCm };
+      case 'peso': return { pesoKg: b.pesoKg };
+      case 'actividad': return { actividad: b.actividad };
+      case 'objetivo': return { objetivo: b.objetivo };
+    }
+  };
+  const guardar = () => valido && alGuardar(cambio());
+
+  return (
+    <Hoja
+      titulo={TITULOS[campo]}
+      alCerrar={alCerrar}
+      pie={
+        <button className="boton-principal" disabled={!valido} onClick={guardar}>
+          Guardar
+        </button>
+      }
+    >
+      {campo === 'nombre' && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            guardar();
+          }}
+        >
+          <input
+            className="campo campo-grande"
+            autoFocus
+            value={b.nombre}
+            maxLength={30}
+            enterKeyHint="done"
+            autoCapitalize="words"
+            aria-label="Tu nombre"
+            onChange={(e) => setB({ ...b, nombre: e.target.value })}
+          />
+        </form>
+      )}
+      {campo === 'sexo' && <ListaOpciones opciones={OPCIONES_SEXO} valor={b.sexo} alElegir={(sexo) => setB({ ...b, sexo })} />}
+      {campo === 'nacimiento' && <SelectorFecha valor={b.nacimiento} alCambiar={(nacimiento) => setB({ ...b, nacimiento })} />}
+      {campo === 'altura' && <SelectorAltura valor={b.alturaCm} alCambiar={(alturaCm) => setB({ ...b, alturaCm })} />}
+      {campo === 'peso' && <SelectorPeso valor={b.pesoKg} alCambiar={(pesoKg) => setB({ ...b, pesoKg })} />}
+      {campo === 'actividad' && (
+        <ListaOpciones opciones={ACTIVIDADES} valor={b.actividad} alElegir={(actividad) => setB({ ...b, actividad })} />
+      )}
+      {campo === 'objetivo' && (
+        <ListaOpciones opciones={OBJETIVOS} valor={b.objetivo} alElegir={(objetivo) => setB({ ...b, objetivo })} />
+      )}
+    </Hoja>
+  );
+}
+
+function EditarMeta({
+  perfil, calculada, alGuardar, alCerrar,
+}: {
+  perfil: Perfil;
+  calculada: number;
+  alGuardar: (c: Partial<Perfil>) => void;
+  alCerrar: () => void;
+}) {
+  const [propia, setPropia] = useState(perfil.metaManualKcal !== undefined);
+  const [texto, setTexto] = useState(String(perfil.metaManualKcal ?? calculada));
+  const valor = Number(texto);
+  const valido = !propia || (valor >= 1000 && valor <= 6000);
+
+  return (
+    <Hoja
+      titulo="Tu meta de calorías"
+      alCerrar={alCerrar}
+      pie={
+        <button
+          className="boton-principal"
+          disabled={!valido}
+          onClick={() => alGuardar({ metaManualKcal: propia ? Math.round(valor) : undefined })}
+        >
+          Guardar
+        </button>
+      }
+    >
+      <ListaOpciones
+        opciones={[
+          { valor: 'calculada', titulo: `Usar la calculada: ${entero(calculada)} kcal`, detalle: 'Se ajusta sola si cambias tu peso o tu actividad' },
+          { valor: 'propia', titulo: 'Poner mi propia meta', detalle: 'Por ejemplo, la que te dio tu nutricionista' },
+        ]}
+        valor={propia ? 'propia' : 'calculada'}
+        alElegir={(v) => setPropia(v === 'propia')}
+      />
+      {propia && (
+        <label className="campo-etiqueta">
+          <span>Calorías al día</span>
+          <span className="campo-con-unidad">
+            <input
+              className="campo"
+              inputMode="numeric"
+              enterKeyHint="done"
+              value={texto}
+              onChange={(e) => setTexto(e.target.value.replace(/\D/g, ''))}
+            />
+            <span>kcal</span>
+          </span>
+          {!valido && <small className="error">Escribe un número entre 1.000 y 6.000.</small>}
+        </label>
+      )}
+      <p className="nota">Los macros se reparten solos a partir de esta meta.</p>
+    </Hoja>
   );
 }

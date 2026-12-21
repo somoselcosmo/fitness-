@@ -1,8 +1,14 @@
-import { useState } from 'react';
-import { calcularMeta } from '../lib/calculos';
-import { hoyISO } from '../lib/fechas';
+import { useRef, useState, type FormEvent } from 'react';
+import { calcularMeta, edad, AJUSTE_OBJETIVO, MINIMO_KCAL } from '../lib/calculos';
+import { entero } from '../lib/formato';
+import { useCapa } from '../lib/useCapa';
 import type { Actividad, Objetivo, Perfil, Sexo } from '../lib/tipos';
-import { ACTIVIDADES, OBJETIVOS, formatoNumero } from './textos';
+import Icono from './Icono';
+import { RUTA_AGUACATE } from './MedidorAguacate';
+import {
+  ACTIVIDADES, EDAD_MINIMA, ListaOpciones, OBJETIVOS, OPCIONES_SEXO,
+  SelectorAltura, SelectorFecha, SelectorPeso, fechaPorDefecto,
+} from './selectores';
 
 interface Props {
   alTerminar: (p: Perfil) => void;
@@ -12,36 +18,49 @@ type Borrador = {
   nombre: string;
   sexo?: Sexo;
   nacimiento: string;
-  alturaCm: string;
-  pesoKg: string;
+  alturaCm: number;
+  pesoKg: number;
   actividad?: Actividad;
   objetivo?: Objetivo;
 };
 
 const PASOS = ['inicio', 'nombre', 'sexo', 'nacimiento', 'altura', 'peso', 'actividad', 'objetivo', 'resumen'] as const;
+type Paso = (typeof PASOS)[number];
+
+/** Valores de partida según el sexo, para que la rueda empiece cerca. */
+const INICIALES: Record<Sexo, { alturaCm: number; pesoKg: number }> = {
+  mujer: { alturaCm: 160, pesoKg: 60 },
+  hombre: { alturaCm: 172, pesoKg: 70 },
+};
 
 export default function Bienvenida({ alTerminar }: Props) {
   const [paso, setPaso] = useState(0);
-  const [b, setB] = useState<Borrador>({ nombre: '', nacimiento: '', alturaCm: '', pesoKg: '' });
-  const actual = PASOS[paso];
-  const siguiente = () => setPaso((p) => Math.min(p + 1, PASOS.length - 1));
-  const atras = () => setPaso((p) => Math.max(p - 1, 0));
-  const poner = (cambio: Partial<Borrador>, avanzar = false) => {
-    setB((x) => ({ ...x, ...cambio }));
-    if (avanzar) siguiente();
-  };
+  /** Para animar el paso desde la izquierda cuando se retrocede */
+  const [atras, setAtras] = useState(false);
+  const [b, setB] = useState<Borrador>({ nombre: '', nacimiento: fechaPorDefecto(), alturaCm: 168, pesoKg: 65 });
+  const tocado = useRef({ altura: false, peso: false });
+  const actual: Paso = PASOS[paso];
+  const pasoRef = useRef(paso);
+  pasoRef.current = paso;
 
-  const altura = Number(b.alturaCm);
-  const peso = Number(b.pesoKg.replace(',', '.'));
-  const hoy = hoyISO();
+  // El gesto "atrás" del celular retrocede un paso en vez de cerrar la app.
+  useCapa(paso > 0, () => {
+    setAtras(true);
+    if (pasoRef.current > 1) {
+      setPaso((p) => p - 1);
+      return true;
+    }
+    setPaso(0);
+    return false;
+  });
 
-  const valido: Record<(typeof PASOS)[number], boolean> = {
+  const valido: Record<Paso, boolean> = {
     inicio: true,
     nombre: b.nombre.trim().length > 0,
     sexo: !!b.sexo,
-    nacimiento: !!b.nacimiento && b.nacimiento < hoy && b.nacimiento > '1900-01-01',
-    altura: altura >= 100 && altura <= 250,
-    peso: peso >= 30 && peso <= 300,
+    nacimiento: edad(b.nacimiento) >= EDAD_MINIMA,
+    altura: true,
+    peso: true,
     actividad: !!b.actividad,
     objetivo: !!b.objetivo,
     resumen: true,
@@ -49,173 +68,224 @@ export default function Bienvenida({ alTerminar }: Props) {
 
   const perfil: Perfil | null =
     b.sexo && b.actividad && b.objetivo
-      ? {
-          nombre: b.nombre.trim(),
-          sexo: b.sexo,
-          nacimiento: b.nacimiento,
-          alturaCm: altura,
-          pesoKg: peso,
-          actividad: b.actividad,
-          objetivo: b.objetivo,
-        }
+      ? { nombre: b.nombre.trim(), sexo: b.sexo, nacimiento: b.nacimiento, alturaCm: b.alturaCm, pesoKg: b.pesoKg, actividad: b.actividad, objetivo: b.objetivo }
       : null;
 
+  const siguiente = (e?: FormEvent) => {
+    e?.preventDefault();
+    if (!valido[actual]) return;
+    if (actual === 'resumen' && perfil) return alTerminar(perfil);
+    setAtras(false);
+    setPaso((p) => Math.min(p + 1, PASOS.length - 1));
+  };
+
+  /** Elegir una opción la marca y pasa solo al siguiente paso. */
+  const elegir = (cambio: Partial<Borrador>) => {
+    setB((x) => {
+      const nuevo = { ...x, ...cambio };
+      if (cambio.sexo) {
+        if (!tocado.current.altura) nuevo.alturaCm = INICIALES[cambio.sexo].alturaCm;
+        if (!tocado.current.peso) nuevo.pesoKg = INICIALES[cambio.sexo].pesoKg;
+      }
+      return nuevo;
+    });
+    const desde = paso;
+    setAtras(false);
+    window.setTimeout(() => setPaso((p) => (p === desde ? p + 1 : p)), 220);
+  };
+
+  const textoBoton = actual === 'inicio' ? 'Crear mi perfil' : actual === 'resumen' ? 'Empezar a registrar' : 'Siguiente';
+
   return (
-    <div className="bienvenida">
+    <form className="bienvenida" onSubmit={siguiente} noValidate>
       {paso > 0 && (
-        <div className="bienvenida-arriba">
-          <button className="boton-texto" onClick={atras}>← Atrás</button>
-          <div className="pasos">
+        <header className="bienvenida-cabeza">
+          <button
+            type="button"
+            className="boton-icono"
+            onClick={() => {
+              setAtras(true);
+              setPaso((p) => p - 1);
+            }}
+            aria-label="Paso anterior"
+          >
+            <Icono nombre="atras" />
+          </button>
+          <div
+            className="pasos"
+            role="progressbar"
+            aria-label="Avance del perfil"
+            aria-valuemin={1}
+            aria-valuemax={PASOS.length - 1}
+            aria-valuenow={paso}
+          >
             <div className="pasos-relleno" style={{ width: `${(paso / (PASOS.length - 1)) * 100}%` }} />
           </div>
-        </div>
+        </header>
       )}
 
-      <div className="bienvenida-cuerpo">
-        {actual === 'inicio' && (
-          <>
-            <img src={`${import.meta.env.BASE_URL}icono.svg`} alt="" className="logo-grande" />
-            <h1>Avocado</h1>
-            <p className="suave">Calcula cuánto debes comer y sigue tu progreso. Todo se guarda solo en tu celular.</p>
-          </>
-        )}
+      <div className={`bienvenida-cuerpo paso-${actual} ${atras ? 'atras' : ''}`} key={actual}>
+        {actual === 'inicio' && <Inicio />}
 
         {actual === 'nombre' && (
           <>
-            <h2>¿Cómo te llamas?</h2>
+            <h1>¿Cómo te llamas?</h1>
+            <p className="ayuda">Así te saludamos cada día.</p>
             <input
-              className="campo"
+              className="campo campo-grande"
               autoFocus
               value={b.nombre}
-              onChange={(e) => poner({ nombre: e.target.value })}
-              onKeyDown={(e) => e.key === 'Enter' && valido.nombre && siguiente()}
+              maxLength={30}
+              autoComplete="given-name"
+              autoCapitalize="words"
+              enterKeyHint="next"
+              aria-label="Tu nombre"
               placeholder="Tu nombre"
+              onChange={(e) => setB({ ...b, nombre: e.target.value })}
             />
           </>
         )}
 
         {actual === 'sexo' && (
           <>
-            <h2>Sexo</h2>
-            <p className="suave">Se usa en la fórmula para calcular tu gasto de energía.</p>
-            <div className="opciones">
-              {(['hombre', 'mujer'] as Sexo[]).map((s) => (
-                <button key={s} className={`opcion ${b.sexo === s ? 'activa' : ''}`} onClick={() => poner({ sexo: s }, true)}>
-                  {s === 'hombre' ? 'Hombre' : 'Mujer'}
-                </button>
-              ))}
-            </div>
+            <h1>¿Cuál es tu sexo?</h1>
+            <p className="ayuda">Lo pide la fórmula: el cuerpo de una mujer y el de un hombre gastan energía distinto.</p>
+            <ListaOpciones opciones={OPCIONES_SEXO} valor={b.sexo} alElegir={(sexo) => elegir({ sexo })} />
           </>
         )}
 
         {actual === 'nacimiento' && (
           <>
-            <h2>¿Cuándo naciste?</h2>
-            <input
-              className="campo"
-              type="date"
-              max={hoy}
-              value={b.nacimiento}
-              onChange={(e) => poner({ nacimiento: e.target.value })}
-            />
+            <h1>¿Cuándo naciste?</h1>
+            <p className="ayuda">Con los años el cuerpo gasta menos energía.</p>
+            <SelectorFecha valor={b.nacimiento} alCambiar={(nacimiento) => setB({ ...b, nacimiento })} />
           </>
         )}
 
         {actual === 'altura' && (
           <>
-            <h2>¿Cuánto mides?</h2>
-            <div className="campo-unidad">
-              <input
-                className="campo"
-                autoFocus
-                inputMode="numeric"
-                value={b.alturaCm}
-                onChange={(e) => poner({ alturaCm: e.target.value.replace(/\D/g, '') })}
-                placeholder="170"
-              />
-              <span>cm</span>
-            </div>
+            <h1>¿Cuánto mides?</h1>
+            <p className="ayuda">Gira la rueda hasta tu estatura.</p>
+            <SelectorAltura
+              valor={b.alturaCm}
+              alCambiar={(alturaCm) => {
+                tocado.current.altura = true;
+                setB({ ...b, alturaCm });
+              }}
+            />
           </>
         )}
 
         {actual === 'peso' && (
           <>
-            <h2>¿Cuánto pesas hoy?</h2>
-            <div className="campo-unidad">
-              <input
-                className="campo"
-                autoFocus
-                inputMode="decimal"
-                value={b.pesoKg}
-                onChange={(e) => poner({ pesoKg: e.target.value.replace(/[^\d.,]/g, '') })}
-                placeholder="65"
-              />
-              <span>kg</span>
-            </div>
+            <h1>¿Cuánto pesas hoy?</h1>
+            <p className="ayuda">Si no sabes el exacto, pon uno aproximado. Lo puedes cambiar después.</p>
+            <SelectorPeso
+              valor={b.pesoKg}
+              alCambiar={(pesoKg) => {
+                tocado.current.peso = true;
+                setB({ ...b, pesoKg });
+              }}
+            />
           </>
         )}
 
         {actual === 'actividad' && (
           <>
-            <h2>¿Qué tan activo eres?</h2>
-            <div className="opciones columna">
-              {ACTIVIDADES.map((a) => (
-                <button key={a.valor} className={`opcion ${b.actividad === a.valor ? 'activa' : ''}`} onClick={() => poner({ actividad: a.valor }, true)}>
-                  <strong>{a.titulo}</strong>
-                  <small>{a.detalle}</small>
-                </button>
-              ))}
-            </div>
+            <h1>¿Cuánto te mueves?</h1>
+            <p className="ayuda">Piensa en una semana normal.</p>
+            <ListaOpciones opciones={ACTIVIDADES} valor={b.actividad} alElegir={(actividad) => elegir({ actividad })} />
           </>
         )}
 
         {actual === 'objetivo' && (
           <>
-            <h2>¿Cuál es tu objetivo?</h2>
-            <div className="opciones columna">
-              {OBJETIVOS.map((o) => (
-                <button key={o.valor} className={`opcion ${b.objetivo === o.valor ? 'activa' : ''}`} onClick={() => poner({ objetivo: o.valor }, true)}>
-                  <strong>{o.titulo}</strong>
-                  <small>{o.detalle}</small>
-                </button>
-              ))}
-            </div>
+            <h1>¿Qué quieres lograr?</h1>
+            <p className="ayuda">Con esto ajustamos cuánto comer cada día.</p>
+            <ListaOpciones opciones={OBJETIVOS} valor={b.objetivo} alElegir={(objetivo) => elegir({ objetivo })} />
           </>
         )}
 
         {actual === 'resumen' && perfil && <Resumen perfil={perfil} />}
       </div>
 
-      <div className="bienvenida-abajo">
-        {actual === 'resumen' && perfil ? (
-          <button className="boton-principal" onClick={() => alTerminar(perfil)}>Empezar</button>
-        ) : (
-          !['sexo', 'actividad', 'objetivo'].includes(actual) && (
-            <button className="boton-principal" disabled={!valido[actual]} onClick={siguiente}>
-              {actual === 'inicio' ? 'Comenzar' : 'Siguiente'}
-            </button>
-          )
-        )}
-      </div>
+      <footer className="bienvenida-pie">
+        <button type="submit" className="boton-principal" disabled={!valido[actual]}>
+          {textoBoton}
+        </button>
+      </footer>
+    </form>
+  );
+}
+
+function Inicio() {
+  return (
+    <div className="inicio">
+      <svg className="inicio-aguacate" viewBox="-140 -196 280 376" aria-hidden="true">
+        <defs>
+          <radialGradient id="inicio-pulpa" cx="50%" cy="62%" r="62%">
+            <stop offset="0" style={{ stopColor: 'var(--pulpa-centro)' }} />
+            <stop offset="1" style={{ stopColor: 'var(--pulpa-borde)' }} />
+          </radialGradient>
+        </defs>
+        <g transform="rotate(-10)">
+          <path d={RUTA_AGUACATE} fill="url(#inicio-pulpa)" stroke="var(--piel)" strokeWidth="18" strokeLinejoin="round" />
+          <circle cx="0" cy="52" r="66" fill="var(--semilla)" />
+          <ellipse cx="-24" cy="26" rx="16" ry="10" fill="#fff" opacity=".22" transform="rotate(-30 -24 26)" />
+        </g>
+      </svg>
+      <h1 className="inicio-titulo">Avocado</h1>
+      <p className="inicio-lema">Cuenta lo que comes, sin complicarte.</p>
+      <ul className="inicio-puntos">
+        <li>
+          <Icono nombre="objetivo" />
+          <span>Calcula cuántas calorías y macros necesitas para tu objetivo.</span>
+        </li>
+        <li>
+          <Icono nombre="plato" />
+          <span>Anota lo que comes con porciones de casa: una arepa, un cucharón de frijoles.</span>
+        </li>
+        <li>
+          <Icono nombre="candado" />
+          <span>Tus datos se quedan en tu celular. No necesitas cuenta ni internet.</span>
+        </li>
+      </ul>
     </div>
   );
 }
 
 function Resumen({ perfil }: { perfil: Perfil }) {
   const m = calcularMeta(perfil);
+  const ajuste = Math.round(Math.abs(AJUSTE_OBJETIVO[perfil.objetivo]) * 100);
+  const lineaObjetivo = {
+    bajar: `Para bajar de peso, comes un ${ajuste} % menos.`,
+    mantener: 'Para mantener tu peso, comes lo mismo que gastas.',
+    subir: `Para subir de peso, comes un ${ajuste} % más.`,
+  }[perfil.objetivo];
+
   return (
-    <>
-      <h2>¡Listo, {perfil.nombre}!</h2>
-      <p className="suave">Tu meta diaria es</p>
-      <p className="cifra-grande">{formatoNumero(m.kcal)} <span>kcal</span></p>
-      <div className="macros-resumen">
-        <div><strong>{m.proteinasG} g</strong><small>Proteínas</small></div>
-        <div><strong>{m.carbohidratosG} g</strong><small>Carbohidratos</small></div>
-        <div><strong>{m.grasasG} g</strong><small>Grasas</small></div>
-      </div>
-      <p className="nota">
-        Tu cuerpo gasta unas {formatoNumero(m.gasto)} kcal al día. Son estimaciones; puedes ajustar tu meta en Ajustes.
+    <div className="resumen-meta">
+      <h1>{perfil.nombre}, esta es tu meta diaria</h1>
+      <p className="cifra-meta">
+        <strong>{entero(m.kcal)}</strong> kcal
       </p>
-    </>
+      <div className="macros-meta">
+        <div className="macro-meta proteina"><strong>{m.proteinasG} g</strong><span>Proteínas</span></div>
+        <div className="macro-meta carbo"><strong>{m.carbohidratosG} g</strong><span>Carbohidratos</span></div>
+        <div className="macro-meta grasa"><strong>{m.grasasG} g</strong><span>Grasas</span></div>
+      </div>
+      <div className="explicacion">
+        <h2>Cómo la calculamos</h2>
+        <ol>
+          <li>En reposo, tu cuerpo gasta unas <strong>{entero(m.tmb)} kcal</strong> al día.</li>
+          <li>Con tu actividad, gastas unas <strong>{entero(m.gasto)} kcal</strong>.</li>
+          <li>{lineaObjetivo}</li>
+          {m.minimoAplicado && (
+            <li>La subimos a {entero(MINIMO_KCAL[perfil.sexo])} kcal, el mínimo recomendado para comer seguro.</li>
+          )}
+        </ol>
+        <p className="nota">Es una estimación. Puedes cambiarla cuando quieras en Ajustes.</p>
+      </div>
+    </div>
   );
 }

@@ -1,45 +1,78 @@
-# Diseño (borrador)
+# Diseño
 
 ## Idea
-Inspirado en el **aguacate**: verdes naturales, un toque cálido de la semilla,
-y fondo claro tipo crema. Limpio, amable, nada recargado.
+Todo sale del **aguacate**: el fondo es color pulpa, las acciones van en el verde
+de la cáscara y la semilla café es el acento. El elemento más llamativo de la app
+es el **medidor de calorías con forma de aguacate** en la pantalla Hoy; lo demás
+se mantiene tranquilo y ordenado alrededor.
 
-## Paleta propuesta
-| Uso | Color | Hex |
+## Colores (modo claro)
+| Uso | Nombre | Hex |
 |---|---|---|
-| Principal (botones, barras) | Verde aguacate | `#5E8C31` |
-| Principal oscuro (títulos, iconos) | Cáscara | `#2F4A1E` |
-| Suave (fondos de tarjetas) | Pulpa | `#E4EFC7` |
-| Fondo | Crema | `#FAF8F0` |
-| Acento (alertas, "te pasaste") | Semilla | `#8B5A2B` |
+| Fondo de la app | Pulpa clara | `#F3F6E6` |
+| Tarjetas y hojas | Blanco | `#FFFFFF` |
+| Fondos suaves (chips, íconos, pistas) | Pulpa | `#E3EDC2` |
+| Botones principales (texto blanco) | Verde aguacate | `#4F7A27` |
+| Bordes del medidor y barras | Verde vivo | `#6FA03A` |
+| Textos verdes y enlaces | Verde hoja | `#3F6620` |
+| Títulos | Cáscara | `#23361A` |
+| Texto | Casi negro verdoso | `#1D2A15` |
+| Texto secundario | Gris oliva | `#5F6B52` |
+| Semilla del medidor | Semilla | `#8B5A2B` |
+| "Te pasaste" | Naranja | `#B8460B` |
 
-### Modo oscuro
-| Uso | Color | Hex |
+## Colores (modo oscuro)
+| Uso | Hex |
+|---|---|
+| Fondo | `#11170D` |
+| Tarjetas | `#1A2414` |
+| Fondos suaves | `#26341C` |
+| Botones (texto oscuro) | `#8DBF4E` |
+| Textos verdes | `#A6D06A` |
+| Texto | `#EEF2E2` |
+| Texto secundario | `#A4AE96` |
+| Semilla | `#C8925C` |
+| "Te pasaste" | `#F59E5B` |
+
+El modo oscuro no es el claro invertido: cada color se eligió aparte y se revisó
+el contraste del texto (todos pasan el mínimo de lectura WCAG AA).
+
+## Colores de los macros
+| Macro | Claro | Oscuro |
 |---|---|---|
-| Fondo | Cáscara noche | `#141A10` |
-| Tarjetas | Cáscara | `#1F2A17` |
-| Principal | Verde aguacate claro | `#8DBF4E` |
-| Texto | Crema | `#F1EEDF` |
-| Acento | Semilla clara | `#C08A55` |
+| Proteínas | `#C8436A` frambuesa | `#E2668A` |
+| Carbohidratos | `#B8860B` maíz | `#BE8E14` |
+| Grasas | `#6A5BD1` índigo | `#8C86E8` |
 
-Colores de los macros (para barras y gráficas):
-- Proteínas: verde oscuro
-- Carbohidratos: amarillo pulpa
-- Grasas: café semilla
+Se probaron con un verificador de paletas: se distinguen entre sí también para
+personas daltónicas, y se ven sobre fondo claro y oscuro. Antes eran verde, amarillo
+y café, pero el verde y el café se confundían con los colores de la app.
 
-*(Se ajustan cuando veamos las primeras pantallas.)*
+La gráfica de Progreso usa un solo verde (`#5E8C31` claro, `#7DB043` oscuro) y una
+línea punteada para la meta.
+
+## Letra
+**Nunito**, redondeada como el aguacate. Va incluida dentro de la app (no se
+descarga de internet), así se ve igual sin conexión. Títulos en negrilla gruesa,
+números grandes en la más gruesa.
 
 ## Principios
 - Pensada para **celular y una mano**: lo importante abajo, botones grandes.
-- Registrar una comida en **pocos toques**.
-- Números grandes y claros: "Te quedan 650 kcal".
+- **El teclado nunca tapa el botón** de continuar o guardar.
+- Para fecha, altura y peso se usan **ruedas** (como la alarma del celular), sin teclado.
+- Registrar una comida en **pocos toques**, con opción de **deshacer**.
+- El gesto **atrás** de Android cierra lo que está abierto, no la app.
+- Textos claros, en frases normales (sin MAYÚSCULAS en las etiquetas).
 - **Modo claro y oscuro**: por defecto sigue el del celular; se puede cambiar en Ajustes.
+- Si el celular tiene "reducir movimiento", las animaciones se apagan.
 
-## Pantallas del MVP
-1. **Bienvenida / perfil**: datos y objetivo → calcula la meta.
-2. **Hoy**: anillo de calorías + barras de macros + comidas del día.
-3. **Agregar alimento**: buscador con alimentos colombianos y porciones caseras.
-4. **Progreso**: peso y gráfica.
-5. **Ajustes**: perfil, respaldo (exportar/importar).
+## Pantallas
+1. **Bienvenida**: un paso por pregunta, barra de avance y botón fijo abajo.
+2. **Hoy**: semana para elegir el día, medidor aguacate, macros y las comidas.
+3. **Agregar alimento**: buscador, usados hace poco, agregar con un toque.
+4. **Detalle de alimento**: porciones caseras o gramos, cantidades rápidas y lo que aporta.
+5. **Progreso**: promedio, días anotados, racha, gráfica de 7 días y macros.
+6. **Ajustes**: perfil, meta, apariencia, copias de seguridad.
 
-Navegación: barra inferior con *Hoy · Progreso · Ajustes*. Cada comida tiene su propio botón "+" (se probó un "+" flotante, pero tapaba las calorías al bajar).
+Navegación: barra inferior con *Hoy, Progreso y Ajustes*. Cada comida tiene su
+propio botón "+" (se probó un "+" flotante, pero tapaba las calorías al bajar).

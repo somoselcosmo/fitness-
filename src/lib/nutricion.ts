@@ -1,11 +1,13 @@
 import type { Alimento, Comida, Nutrientes, Registro } from './tipos';
 
-export const COMIDAS: { id: Comida; nombre: string }[] = [
-  { id: 'desayuno', nombre: 'Desayuno' },
-  { id: 'almuerzo', nombre: 'Almuerzo' },
-  { id: 'cena', nombre: 'Cena' },
-  { id: 'snacks', nombre: 'Snacks' },
+export const COMIDAS: { id: Comida; nombre: string; conArticulo: string }[] = [
+  { id: 'desayuno', nombre: 'Desayuno', conArticulo: 'al desayuno' },
+  { id: 'almuerzo', nombre: 'Almuerzo', conArticulo: 'al almuerzo' },
+  { id: 'cena', nombre: 'Cena', conArticulo: 'a la cena' },
+  { id: 'snacks', nombre: 'Snacks', conArticulo: 'a los snacks' },
 ];
+
+export const nombreComida = (c: Comida) => COMIDAS.find((x) => x.id === c)!;
 
 export const CERO: Nutrientes = { kcal: 0, proteinas: 0, carbohidratos: 0, grasas: 0 };
 
@@ -67,11 +69,4 @@ export function buscar(alimentos: Alimento[], texto: string): Alimento[] {
     .filter(({ n }) => palabras.every((p) => n.includes(p)))
     .sort((x, y) => Number(!x.n.startsWith(q)) - Number(!y.n.startsWith(q)) || x.n.localeCompare(y.n))
     .map(({ a }) => a);
-}
-
-/** Texto corto de la cantidad: "2 × arepa mediana" o "150 g". */
-export function textoCantidad(r: Pick<Registro, 'porcion' | 'cantidad' | 'gramos'>): string {
-  if (r.porcion === 'g') return `${Math.round(r.gramos)} g`;
-  const c = Number.isInteger(r.cantidad) ? r.cantidad : r.cantidad.toLocaleString('es-CO');
-  return `${c} × ${r.porcion} · ${Math.round(r.gramos)} g`;
 }

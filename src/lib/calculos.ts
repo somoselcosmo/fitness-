@@ -1,4 +1,4 @@
-import type { Actividad, Meta, Objetivo, Perfil, Sexo } from './tipos';
+import type { Actividad, Comida, Meta, Objetivo, Perfil, Sexo } from './tipos';
 
 export const FACTOR_ACTIVIDAD: Record<Actividad, number> = {
   sedentario: 1.2,
@@ -16,6 +16,14 @@ export const AJUSTE_OBJETIVO: Record<Objetivo, number> = {
 };
 
 export const MINIMO_KCAL: Record<Sexo, number> = { hombre: 1500, mujer: 1200 };
+
+/** Reparto orientativo de las calorías del día entre las comidas. */
+export const REPARTO_COMIDAS: Record<Comida, number> = {
+  desayuno: 0.25,
+  almuerzo: 0.35,
+  cena: 0.25,
+  snacks: 0.15,
+};
 
 export const PROTEINA_G_POR_KG = 1.8;
 export const PORCENTAJE_GRASAS = 0.25;
@@ -50,7 +58,16 @@ export function macros(kcal: number, pesoKg: number) {
 export function calcularMeta(p: Perfil, hoy: Date = new Date()): Meta {
   const basal = tmb(p.sexo, p.pesoKg, p.alturaCm, edad(p.nacimiento, hoy));
   const gasto = basal * FACTOR_ACTIVIDAD[p.actividad];
-  const calculada = Math.max(MINIMO_KCAL[p.sexo], gasto * (1 + AJUSTE_OBJETIVO[p.objetivo]));
+  const conAjuste = gasto * (1 + AJUSTE_OBJETIVO[p.objetivo]);
+  const calculada = Math.max(MINIMO_KCAL[p.sexo], conAjuste);
   const kcal = Math.round(p.metaManualKcal ?? calculada);
-  return { tmb: Math.round(basal), gasto: Math.round(gasto), kcal, ...macros(kcal, p.pesoKg) };
+  return {
+    tmb: Math.round(basal),
+    gasto: Math.round(gasto),
+    calculadaKcal: Math.round(calculada),
+    minimoAplicado: conAjuste < MINIMO_KCAL[p.sexo],
+    manual: p.metaManualKcal !== undefined,
+    kcal,
+    ...macros(kcal, p.pesoKg),
+  };
 }

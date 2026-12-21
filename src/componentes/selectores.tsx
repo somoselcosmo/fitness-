@@ -1,0 +1,129 @@
+import { edad } from '../lib/calculos';
+import { aISO, diasDelMes, MESES } from '../lib/fechas';
+import { decimal } from '../lib/formato';
+import type { Actividad, Objetivo, Sexo } from '../lib/tipos';
+import Rueda, { type OpcionRueda } from './Rueda';
+
+const rango = (desde: number, hasta: number) => Array.from({ length: hasta - desde + 1 }, (_, i) => desde + i);
+const numeros = (desde: number, hasta: number): OpcionRueda<number>[] =>
+  rango(desde, hasta).map((n) => ({ valor: n, texto: String(n) }));
+
+export const EDAD_MINIMA = 14;
+export const EDAD_MAXIMA = 100;
+
+/** Fecha por defecto: 1 de enero de hace 25 años. */
+export function fechaPorDefecto(hoy = new Date()) {
+  return aISO(new Date(hoy.getFullYear() - 25, 0, 1));
+}
+
+/** Fecha de nacimiento con tres ruedas: día, mes y año. Muestra la edad en vivo. */
+export function SelectorFecha({ valor, alCambiar }: { valor: string; alCambiar: (iso: string) => void }) {
+  const [a, m, d] = valor.split('-').map(Number);
+  const anioActual = new Date().getFullYear();
+  const maxDia = diasDelMes(m - 1, a);
+  const poner = (anio: number, mes: number, dia: number) =>
+    alCambiar(aISO(new Date(anio, mes - 1, Math.min(dia, diasDelMes(mes - 1, anio)))));
+  const anios = edad(valor);
+
+  return (
+    <div className="selector">
+      <div className="ruedas">
+        <Rueda etiqueta="Día" ancho="22%" opciones={numeros(1, maxDia)} valor={Math.min(d, maxDia)} alCambiar={(v) => poner(a, m, v)} />
+        <Rueda
+          etiqueta="Mes"
+          ancho="44%"
+          opciones={MESES.map((nombre, i) => ({ valor: i + 1, texto: nombre }))}
+          valor={m}
+          alCambiar={(v) => poner(a, v, d)}
+        />
+        <Rueda
+          etiqueta="Año"
+          ancho="30%"
+          opciones={numeros(anioActual - EDAD_MAXIMA, anioActual - EDAD_MINIMA).reverse()}
+          valor={a}
+          alCambiar={(v) => poner(v, m, d)}
+        />
+      </div>
+      <p className="selector-nota">{anios >= EDAD_MINIMA ? `Tienes ${anios} años` : `La app es para mayores de ${EDAD_MINIMA} años`}</p>
+    </div>
+  );
+}
+
+/** Altura en centímetros. */
+export function SelectorAltura({ valor, alCambiar }: { valor: number; alCambiar: (cm: number) => void }) {
+  return (
+    <div className="selector">
+      <div className="ruedas">
+        <Rueda etiqueta="Altura en centímetros" ancho="40%" opciones={numeros(120, 220)} valor={valor} alCambiar={alCambiar} />
+        <span className="ruedas-unidad">cm</span>
+      </div>
+      <p className="selector-nota">{decimal(valor / 100, 2)} m</p>
+    </div>
+  );
+}
+
+const DECIMALES = rango(0, 9).map((n) => ({ valor: n, texto: `,${n}` }));
+
+/** Peso en kilos con un decimal: dos ruedas (kilos y décimas). */
+export function SelectorPeso({ valor, alCambiar }: { valor: number; alCambiar: (kg: number) => void }) {
+  const kilos = Math.floor(valor + 1e-9);
+  const decimas = Math.round((valor - kilos) * 10);
+  return (
+    <div className="selector">
+      <div className="ruedas">
+        <Rueda etiqueta="Kilos" ancho="34%" opciones={numeros(30, 200)} valor={kilos} alCambiar={(k) => alCambiar(k + decimas / 10)} />
+        <Rueda etiqueta="Décimas de kilo" ancho="22%" opciones={DECIMALES} valor={decimas} alCambiar={(dd) => alCambiar(kilos + dd / 10)} />
+        <span className="ruedas-unidad">kg</span>
+      </div>
+    </div>
+  );
+}
+
+export const OPCIONES_SEXO: { valor: Sexo; titulo: string }[] = [
+  { valor: 'mujer', titulo: 'Mujer' },
+  { valor: 'hombre', titulo: 'Hombre' },
+];
+
+export const ACTIVIDADES: { valor: Actividad; titulo: string; detalle: string }[] = [
+  { valor: 'sedentario', titulo: 'Casi nada', detalle: 'Trabajo sentado y poco ejercicio' },
+  { valor: 'ligero', titulo: 'Un poco', detalle: 'Ejercicio 1 a 3 días por semana' },
+  { valor: 'moderado', titulo: 'Moderado', detalle: 'Ejercicio 3 a 5 días por semana' },
+  { valor: 'activo', titulo: 'Bastante', detalle: 'Ejercicio 6 o 7 días por semana' },
+  { valor: 'muy_activo', titulo: 'Muchísimo', detalle: 'Trabajo físico y entreno a diario' },
+];
+
+export const OBJETIVOS: { valor: Objetivo; titulo: string; detalle: string }[] = [
+  { valor: 'bajar', titulo: 'Bajar de peso', detalle: 'Comer un poco menos de lo que gastas' },
+  { valor: 'mantener', titulo: 'Mantener mi peso', detalle: 'Comer lo mismo que gastas' },
+  { valor: 'subir', titulo: 'Subir de peso', detalle: 'Comer un poco más de lo que gastas, para ganar peso y músculo' },
+];
+
+/** Lista de opciones grandes (una por renglón). */
+export function ListaOpciones<T extends string>({
+  opciones, valor, alElegir,
+}: {
+  opciones: { valor: T; titulo: string; detalle?: string }[];
+  valor?: T;
+  alElegir: (v: T) => void;
+}) {
+  return (
+    <div className="opciones" role="radiogroup">
+      {opciones.map((o) => (
+        <button
+          key={o.valor}
+          type="button"
+          role="radio"
+          aria-checked={valor === o.valor}
+          className={`opcion ${valor === o.valor ? 'activa' : ''}`}
+          onClick={() => alElegir(o.valor)}
+        >
+          <span>
+            <strong>{o.titulo}</strong>
+            {o.detalle && <small>{o.detalle}</small>}
+          </span>
+          <span className="opcion-marca" aria-hidden="true" />
+        </button>
+      ))}
+    </div>
+  );
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ALIMENTOS } from '../datos/alimentos';
-import { buscar, crearRegistro, gramosDe, normalizar, sumar, textoCantidad } from './nutricion';
+import { buscar, crearRegistro, gramosDe, normalizar, sumar } from './nutricion';
 import { sumarDias, aISO } from './fechas';
 
 const arepa = ALIMENTOS.find((a) => a.id === 'arepa-blanca')!;
@@ -27,7 +27,6 @@ describe('registro', () => {
     const r = crearRegistro(arepa, '2026-12-21', 'desayuno', 'arepa mediana', 2);
     expect(r.gramos).toBe(120);
     expect(r.kcal).toBeCloseTo(240);
-    expect(textoCantidad(r)).toBe('2 × arepa mediana · 120 g');
   });
   it('acepta gramos directos', () => {
     expect(gramosDe(arepa, 'g', 75)).toBe(75);

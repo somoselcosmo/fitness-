@@ -1,8 +1,14 @@
-import { calcularMeta } from '../lib/calculos';
-import { hoyISO, nombreDia, sumarDias } from '../lib/fechas';
-import { COMIDAS, nuevoId, sumar, textoCantidad } from '../lib/nutricion';
+import { useMemo } from 'react';
+import { calcularMeta, REPARTO_COMIDAS } from '../lib/calculos';
+import { saludo, sumarDias } from '../lib/fechas';
+import { entero, textoPorcion } from '../lib/formato';
+import { COMIDAS, nuevoId, sumar } from '../lib/nutricion';
 import type { Comida, Perfil, Registro } from '../lib/tipos';
-import { formatoNumero } from './textos';
+import Icono, { type NombreIcono } from './Icono';
+import MedidorAguacate from './MedidorAguacate';
+import TiraSemana from './TiraSemana';
+import BarraMacro from './BarraMacro';
+import { useAviso } from './aviso';
 
 interface Props {
   perfil: Perfil;
@@ -12,32 +18,57 @@ interface Props {
   alAgregar: (c: Comida) => void;
   alEditar: (r: Registro) => void;
   alCopiar: (r: Registro[]) => void;
+  alQuitar: (ids: string[]) => void;
 }
 
-export default function Hoy({ perfil, fecha, alCambiarFecha, registros, alAgregar, alEditar, alCopiar }: Props) {
+const ICONO_COMIDA: Record<Comida, NombreIcono> = {
+  desayuno: 'cafe',
+  almuerzo: 'sol',
+  cena: 'luna',
+  snacks: 'manzana',
+};
+
+export default function Hoy({ perfil, fecha, alCambiarFecha, registros, alAgregar, alEditar, alCopiar, alQuitar }: Props) {
+  const avisar = useAviso();
   const meta = calcularMeta(perfil);
   const delDia = registros.filter((r) => r.fecha === fecha);
   const total = sumar(delDia);
-  const ayer = sumarDias(fecha, -1);
+  const conRegistros = useMemo(() => new Set(registros.map((r) => r.fecha)), [registros]);
+  const anterior = sumarDias(fecha, -1);
 
-  const copiarDeAyer = (c: Comida) => {
-    const previos = registros.filter((r) => r.fecha === ayer && r.comida === c);
-    alCopiar(previos.map((r) => ({ ...r, id: nuevoId(), fecha })));
+  const copiarDelDiaAnterior = (c: Comida, nombre: string) => {
+    const copias = registros
+      .filter((r) => r.fecha === anterior && r.comida === c)
+      .map((r) => ({ ...r, id: nuevoId(), fecha }));
+    alCopiar(copias);
+    avisar({
+      texto: `${nombre}: copiado del día anterior`,
+      deshacer: () => alQuitar(copias.map((r) => r.id)),
+    });
   };
 
   return (
     <>
       <header className="encabezado">
-        <h1>Hola, {perfil.nombre}</h1>
-        <div className="selector-fecha">
-          <button className="flecha" onClick={() => alCambiarFecha(sumarDias(fecha, -1))} aria-label="Día anterior">‹</button>
-          <button className="fecha-actual" onClick={() => alCambiarFecha(hoyISO())}>{nombreDia(fecha)}</button>
-          <button className="flecha" onClick={() => alCambiarFecha(sumarDias(fecha, 1))} aria-label="Día siguiente">›</button>
-        </div>
+        <h1>
+          {saludo()}, {perfil.nombre}
+        </h1>
       </header>
 
-      <section className="tarjeta centro">
-        <Anillo consumido={total.kcal} meta={meta.kcal} />
+      <TiraSemana fecha={fecha} alCambiar={alCambiarFecha} conRegistros={conRegistros} />
+
+      <section className="resumen" aria-label="Resumen del día">
+        <div className="resumen-lado">
+          <span className="resumen-etiqueta">Comido</span>
+          <strong className="resumen-valor">{entero(total.kcal)}</strong>
+          <span className="resumen-unidad">kcal</span>
+        </div>
+        <MedidorAguacate consumido={total.kcal} meta={meta.kcal} />
+        <div className="resumen-lado">
+          <span className="resumen-etiqueta">Meta</span>
+          <strong className="resumen-valor">{entero(meta.kcal)}</strong>
+          <span className="resumen-unidad">kcal</span>
+        </div>
         <div className="macros">
           <BarraMacro nombre="Proteínas" clase="proteina" valor={total.proteinas} meta={meta.proteinasG} />
           <BarraMacro nombre="Carbohidratos" clase="carbo" valor={total.carbohidratos} meta={meta.carbohidratosG} />
@@ -45,85 +76,64 @@ export default function Hoy({ perfil, fecha, alCambiarFecha, registros, alAgrega
         </div>
       </section>
 
-      <section className="comidas">
+      <section className="comidas" aria-label="Comidas del día">
         {COMIDAS.map((c) => {
           const lista = delDia.filter((r) => r.comida === c.id);
-          const kcal = sumar(lista).kcal;
-          const hayAyer = registros.some((r) => r.fecha === ayer && r.comida === c.id);
+          const suma = sumar(lista);
+          const metaComida = meta.kcal * REPARTO_COMIDAS[c.id];
+          const hayAnterior = registros.some((r) => r.fecha === anterior && r.comida === c.id);
           return (
-            <div key={c.id} className="tarjeta comida">
-              <div className="comida-cabeza">
-                <div>
-                  <strong>{c.nombre}</strong>
-                  <small className="suave">{formatoNumero(Math.round(kcal))} kcal</small>
+            <article key={c.id} className="comida">
+              <header className="comida-cabeza">
+                <span className={`comida-icono ${c.id}`}>
+                  <Icono nombre={ICONO_COMIDA[c.id]} />
+                </span>
+                <div className="comida-titulo">
+                  <h2>{c.nombre}</h2>
+                  <p>
+                    {entero(suma.kcal)} de {entero(metaComida)} kcal
+                  </p>
                 </div>
-                <button className="boton-mas" onClick={() => alAgregar(c.id)} aria-label={`Agregar a ${c.nombre}`}>+</button>
-              </div>
-              {lista.length > 0 && (
-                <ul className="lista-registros">
-                  {lista.map((r) => (
-                    <li key={r.id}>
-                      <button onClick={() => alEditar(r)}>
-                        <span>
-                          {r.nombre}
-                          <small className="suave">{textoCantidad(r)}</small>
-                        </span>
-                        <span className="kcal">{formatoNumero(Math.round(r.kcal))}</span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {lista.length === 0 && hayAyer && (
-                <button className="boton-texto copiar" onClick={() => copiarDeAyer(c.id)}>
-                  Copiar {c.nombre.toLowerCase()} del día anterior
+                <button className="boton-mas" onClick={() => alAgregar(c.id)} aria-label={`Agregar ${c.conArticulo}`}>
+                  <Icono nombre="mas" />
                 </button>
+              </header>
+
+              {lista.length > 0 ? (
+                <>
+                  <ul className="registros">
+                    {lista.map((r) => (
+                      <li key={r.id}>
+                        <button onClick={() => alEditar(r)}>
+                          <span className="registro-texto">
+                            <span className="registro-nombre">{r.nombre}</span>
+                            <span className="registro-cantidad">{textoPorcion(r.porcion, r.cantidad, r.gramos)}</span>
+                          </span>
+                          <span className="registro-kcal">
+                            {entero(r.kcal)} <small>kcal</small>
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="comida-macros">
+                    <span className="m proteina" aria-label={`Proteínas ${Math.round(suma.proteinas)} gramos`}>P {Math.round(suma.proteinas)} g</span>
+                    <span className="m carbo" aria-label={`Carbohidratos ${Math.round(suma.carbohidratos)} gramos`}>C {Math.round(suma.carbohidratos)} g</span>
+                    <span className="m grasa" aria-label={`Grasas ${Math.round(suma.grasas)} gramos`}>G {Math.round(suma.grasas)} g</span>
+                  </p>
+                </>
+              ) : (
+                hayAnterior && (
+                  <button className="boton-copiar" onClick={() => copiarDelDiaAnterior(c.id, c.nombre)}>
+                    <Icono nombre="copiar" tamano={18} />
+                    Copiar del día anterior
+                  </button>
+                )
               )}
-            </div>
+            </article>
           );
         })}
       </section>
     </>
-  );
-}
-
-function Anillo({ consumido, meta }: { consumido: number; meta: number }) {
-  const r = 80;
-  const circ = 2 * Math.PI * r;
-  const fraccion = Math.min(consumido / meta, 1);
-  const restan = Math.round(meta - consumido);
-  return (
-    <div className="anillo">
-      <svg viewBox="0 0 200 200" aria-hidden="true">
-        <circle cx="100" cy="100" r={r} className="anillo-fondo" />
-        <circle
-          cx="100" cy="100" r={r}
-          className={`anillo-valor ${restan < 0 ? 'excedido' : ''}`}
-          strokeDasharray={circ}
-          strokeDashoffset={circ * (1 - fraccion)}
-          transform="rotate(-90 100 100)"
-        />
-      </svg>
-      <div className="anillo-texto">
-        <strong>{formatoNumero(Math.abs(restan))}</strong>
-        <small>{restan >= 0 ? 'kcal restantes' : 'kcal de más'}</small>
-        <small className="suave">{formatoNumero(Math.round(consumido))} de {formatoNumero(meta)}</small>
-      </div>
-    </div>
-  );
-}
-
-function BarraMacro({ nombre, clase, valor, meta }: { nombre: string; clase: string; valor: number; meta: number }) {
-  const v = Math.round(valor);
-  return (
-    <div className="macro">
-      <div className="macro-fila">
-        <span>{nombre}</span>
-        <span className={v > meta ? 'excedido-texto' : 'suave'}>{v} / {meta} g</span>
-      </div>
-      <div className="barra">
-        <div className={`barra-relleno ${clase}`} style={{ width: `${Math.min((valor / meta) * 100, 100)}%` }} />
-      </div>
-    </div>
   );
 }

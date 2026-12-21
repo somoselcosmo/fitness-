@@ -19,6 +19,12 @@ export interface Perfil {
 export interface Meta {
   tmb: number;
   gasto: number;
+  /** La meta que sale de la fórmula (aunque haya una meta a mano) */
+  calculadaKcal: number;
+  /** true si se subió la meta al mínimo de seguridad */
+  minimoAplicado: boolean;
+  /** true si la persona puso la meta a mano */
+  manual: boolean;
   kcal: number;
   proteinasG: number;
   grasasG: number;

@@ -1,25 +1,34 @@
 import { useMemo, useState } from 'react';
-import { buscar, COMIDAS, crearRegistro, nutrientesDe } from '../lib/nutricion';
+import { entero } from '../lib/formato';
+import { buscar, COMIDAS, crearRegistro, nombreComida, nutrientesDe, sumar } from '../lib/nutricion';
+import { useCapa } from '../lib/useCapa';
 import type { Alimento, Comida, Registro } from '../lib/tipos';
 import DetalleAlimento from './DetalleAlimento';
 import CrearAlimento from './CrearAlimento';
+import Icono from './Icono';
+import { useAviso, vibrar } from './aviso';
 
 interface Props {
   alimentos: Alimento[];
   registros: Registro[];
   fecha: string;
+  metaKcal: number;
   comidaInicial: Comida;
   alAgregar: (r: Registro) => void;
+  alQuitar: (ids: string[]) => void;
   alCrearAlimento: (a: Alimento) => void;
+  alBorrarAlimento: (a: Alimento) => void;
   alCerrar: () => void;
 }
 
-export default function Agregar({ alimentos, registros, fecha, comidaInicial, alAgregar, alCrearAlimento, alCerrar }: Props) {
+export default function Agregar(props: Props) {
+  const { alimentos, registros, fecha, metaKcal, comidaInicial, alAgregar, alQuitar, alCrearAlimento, alBorrarAlimento, alCerrar } = props;
+  const avisar = useAviso();
   const [comida, setComida] = useState<Comida>(comidaInicial);
   const [texto, setTexto] = useState('');
   const [elegido, setElegido] = useState<Alimento | null>(null);
   const [creando, setCreando] = useState(false);
-  const [aviso, setAviso] = useState('');
+  useCapa(true, alCerrar);
 
   // Los últimos alimentos usados (sin repetir), para registrar más rápido.
   const recientes = useMemo(() => {
@@ -44,101 +53,157 @@ export default function Agregar({ alimentos, registros, fecha, comidaInicial, al
     return [...m.entries()];
   }, [alimentos]);
 
-  const mostrarAviso = (t: string) => {
-    setAviso(t);
-    window.setTimeout(() => setAviso(''), 1800);
+  const enEstaComida = registros.filter((r) => r.fecha === fecha && r.comida === comida);
+  const totalComida = sumar(enEstaComida).kcal;
+  const nombre = nombreComida(comida);
+
+  const agregar = (a: Alimento, porcion: string, cantidad: number) => {
+    const r = crearRegistro(a, fecha, comida, porcion, cantidad);
+    alAgregar(r);
+    vibrar();
+    avisar({ texto: `${a.nombre}: agregado ${nombre.conArticulo}`, deshacer: () => alQuitar([r.id]) });
+  };
+
+  const fila = (a: Alimento, clave = a.id) => {
+    const p = a.porciones[0];
+    return (
+      <li key={clave} className="fila-alimento">
+        <button className="fila-alimento-info" onClick={() => setElegido(a)}>
+          <span className="fila-alimento-nombre">{a.nombre}</span>
+          <span className="fila-alimento-detalle">
+            1 {p.nombre} ({p.gramos} g){a.propio ? ', creado por ti' : ''}
+          </span>
+        </button>
+        <span className="fila-alimento-kcal">{entero(nutrientesDe(a, p.gramos).kcal)} kcal</span>
+        <button className="boton-rapido" onClick={() => agregar(a, p.nombre, 1)} aria-label={`Agregar 1 ${p.nombre} de ${a.nombre}`}>
+          <Icono nombre="mas" tamano={20} />
+        </button>
+      </li>
+    );
   };
 
   return (
-    <div className="pantalla-completa">
+    <div className="pantalla-completa" role="dialog" aria-modal="true" aria-label="Agregar alimento">
       <div className="agregar-cabeza">
         <div className="fila-cabeza">
-          <button className="boton-texto" onClick={alCerrar}>← Listo</button>
-          <strong>Agregar alimento</strong>
-          <span style={{ width: 56 }} />
+          <button className="boton-icono" onClick={alCerrar} aria-label="Volver">
+            <Icono nombre="atras" />
+          </button>
+          <h1>Agregar {nombre.conArticulo}</h1>
         </div>
-        <div className="chips">
+        <div className="chips" role="radiogroup" aria-label="Comida">
           {COMIDAS.map((c) => (
-            <button key={c.id} className={`chip ${comida === c.id ? 'activa' : ''}`} onClick={() => setComida(c.id)}>
+            <button
+              key={c.id}
+              role="radio"
+              aria-checked={comida === c.id}
+              className={`chip ${comida === c.id ? 'activa' : ''}`}
+              onClick={() => setComida(c.id)}
+            >
               {c.nombre}
             </button>
           ))}
         </div>
-        <input
-          className="campo buscador"
-          type="search"
-          placeholder="Buscar: arepa, frijoles, pollo…"
-          value={texto}
-          onChange={(e) => setTexto(e.target.value)}
-          autoFocus
-        />
+        <div className="buscador">
+          <Icono nombre="buscar" tamano={20} />
+          <input
+            type="search"
+            placeholder="Arepa, frijoles, pollo…"
+            aria-label="Buscar alimento"
+            value={texto}
+            enterKeyHint="search"
+            autoComplete="off"
+            onChange={(e) => setTexto(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+          />
+          {texto && (
+            <button className="boton-icono chico" onClick={() => setTexto('')} aria-label="Borrar búsqueda">
+              <Icono nombre="cerrar" tamano={18} />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="agregar-lista">
         {buscando ? (
-          <>
-            {resultados.map((a) => <Fila key={a.id} a={a} onClick={() => setElegido(a)} />)}
-            {resultados.length === 0 && <p className="suave centro">No encontré “{texto}”.</p>}
-          </>
+          resultados.length > 0 ? (
+            <ul>{resultados.map((a) => fila(a))}</ul>
+          ) : (
+            <div className="sin-resultados">
+              <p>
+                No encontramos «{texto.trim()}». Puedes crearlo con los datos de la etiqueta.
+              </p>
+            </div>
+          )
         ) : (
           <>
             {recientes.length > 0 && (
-              <>
-                <h4>Recientes</h4>
-                {recientes.map((a) => <Fila key={`r-${a.id}`} a={a} onClick={() => setElegido(a)} />)}
-              </>
+              <section>
+                <h2>Usados hace poco</h2>
+                <ul>{recientes.map((a) => fila(a, `reciente-${a.id}`))}</ul>
+              </section>
             )}
-            {grupos.map(([cat, lista]) => (
-              <div key={cat}>
-                <h4>{cat}</h4>
-                {lista.map((a) => <Fila key={a.id} a={a} onClick={() => setElegido(a)} />)}
-              </div>
+            {grupos.map(([categoria, lista]) => (
+              <section key={categoria}>
+                <h2>{categoria}</h2>
+                <ul>{lista.map((a) => fila(a))}</ul>
+              </section>
             ))}
           </>
         )}
-        <button className="boton-secundario crear" onClick={() => setCreando(true)}>+ Crear un alimento propio</button>
+        <button className="boton-secundario crear" onClick={() => setCreando(true)}>
+          <Icono nombre="mas" tamano={20} />
+          {buscando ? `Crear «${texto.trim()}»` : 'Crear un alimento'}
+        </button>
       </div>
 
-      {aviso && <div className="aviso">{aviso}</div>}
+      <footer className="agregar-pie">
+        <div>
+          <strong>{nombre.nombre}</strong>
+          <span>
+            {enEstaComida.length === 0
+              ? 'Nada todavía'
+              : `${enEstaComida.length} ${enEstaComida.length === 1 ? 'alimento' : 'alimentos'}, ${entero(totalComida)} kcal`}
+          </span>
+        </div>
+        <button className="boton-principal compacto" onClick={alCerrar}>
+          Listo
+        </button>
+      </footer>
 
       {elegido && (
         <DetalleAlimento
           alimento={elegido}
-          comidaInicial={comida}
-          alConfirmar={(porcion, cantidad, c) => {
-            alAgregar(crearRegistro(elegido, fecha, c, porcion, cantidad));
-            mostrarAviso(`✓ ${elegido.nombre} agregado`);
+          comida={comida}
+          metaKcal={metaKcal}
+          alConfirmar={(porcion, cantidad) => {
+            agregar(elegido, porcion, cantidad);
             setElegido(null);
           }}
+          alBorrarAlimento={
+            elegido.propio
+              ? () => {
+                  alBorrarAlimento(elegido);
+                  setElegido(null);
+                }
+              : undefined
+          }
           alCerrar={() => setElegido(null)}
         />
       )}
 
       {creando && (
         <CrearAlimento
-          nombreInicial={texto}
+          nombreInicial={texto.trim()}
           alGuardar={(a) => {
             alCrearAlimento(a);
             setCreando(false);
+            setTexto('');
             setElegido(a);
           }}
           alCerrar={() => setCreando(false)}
         />
       )}
     </div>
-  );
-}
-
-function Fila({ a, onClick }: { a: Alimento; onClick: () => void }) {
-  const p = a.porciones[0];
-  const kcal = Math.round(nutrientesDe(a, p.gramos).kcal);
-  return (
-    <button className="fila-alimento" onClick={onClick}>
-      <span>
-        {a.nombre}
-        <small className="suave">1 {p.nombre} · {p.gramos} g{a.propio ? ' · propio' : ''}</small>
-      </span>
-      <span className="kcal">{kcal} kcal</span>
-    </button>
   );
 }

@@ -4,8 +4,11 @@ import {
   leerPerfil, leerPropios, leerRegistros, leerTema, type DatosRestaurados,
 } from './lib/almacen';
 import { ALIMENTOS } from './datos/alimentos';
+import { calcularMeta } from './lib/calculos';
 import { hoyISO } from './lib/fechas';
 import { crearRegistro } from './lib/nutricion';
+import { colorBarraEstado } from './lib/pantalla';
+import { useCapa } from './lib/useCapa';
 import type { Alimento, Comida, Perfil, Registro, Tema } from './lib/tipos';
 import Bienvenida from './componentes/Bienvenida';
 import Hoy from './componentes/Hoy';
@@ -13,12 +16,25 @@ import Progreso from './componentes/Progreso';
 import Ajustes from './componentes/Ajustes';
 import Agregar from './componentes/Agregar';
 import DetalleAlimento from './componentes/DetalleAlimento';
+import Hoja from './componentes/Hoja';
 import BarraNavegacion, { type Pestana } from './componentes/BarraNavegacion';
+import { ProveedorAvisos, useAviso } from './componentes/aviso';
 
 export default function App() {
+  return (
+    <ProveedorAvisos>
+      <Aplicacion />
+    </ProveedorAvisos>
+  );
+}
+
+function Aplicacion() {
+  const avisar = useAviso();
   const [perfil, setPerfil] = useState<Perfil | null>(leerPerfil);
   const [registros, setRegistros] = useState<Registro[]>(leerRegistros);
-  const [propios, setPropios] = useState<Alimento[]>(leerPropios);
+  const [propios, setPropios] = useState<Alimento[]>(() =>
+    leerPropios().map((a) => ({ ...a, categoria: 'Creados por ti', propio: true })),
+  );
   const [tema, setTema] = useState<Tema>(leerTema);
   const [pestana, setPestana] = useState<Pestana>('hoy');
   const [fecha, setFecha] = useState(hoyISO);
@@ -27,11 +43,17 @@ export default function App() {
 
   const alimentos = useMemo(() => [...propios, ...ALIMENTOS], [propios]);
 
+  // Tema claro/oscuro, y color de la barra de estado del celular a juego.
   useEffect(() => {
     const raiz = document.documentElement;
     if (tema === 'sistema') raiz.removeAttribute('data-tema');
     else raiz.setAttribute('data-tema', tema);
     guardarTema(tema);
+    const consulta = window.matchMedia('(prefers-color-scheme: dark)');
+    const aplicar = () => colorBarraEstado(tema === 'oscuro' || (tema === 'sistema' && consulta.matches));
+    aplicar();
+    consulta.addEventListener('change', aplicar);
+    return () => consulta.removeEventListener('change', aplicar);
   }, [tema]);
 
   // Si la app queda abierta de un día para otro, vuelve a "hoy" al regresar.
@@ -48,14 +70,23 @@ export default function App() {
     return () => document.removeEventListener('visibilitychange', alVolver);
   }, []);
 
+  // Cada sección empieza arriba.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pestana]);
+
+  // Desde Progreso o Ajustes, el gesto "atrás" vuelve a Hoy en vez de cerrar la app.
+  useCapa(!!perfil && pestana !== 'hoy', () => setPestana('hoy'));
+
   const cambiarPerfil = (p: Perfil | null) => {
     guardarPerfil(p);
     setPerfil(p);
     if (!p) {
       guardarRegistros([]);
       setRegistros([]);
+      guardarPropios([]);
+      setPropios([]);
     }
-    setPestana('hoy');
   };
 
   const actualizarRegistros = (cambio: (r: Registro[]) => Registro[]) => {
@@ -67,14 +98,23 @@ export default function App() {
   };
 
   const agregarRegistros = (nuevos: Registro[]) => actualizarRegistros((r) => [...r, ...nuevos]);
+  const quitarRegistros = (ids: string[]) => actualizarRegistros((lista) => lista.filter((x) => !ids.includes(x.id)));
   const reemplazarRegistro = (r: Registro) => actualizarRegistros((lista) => lista.map((x) => (x.id === r.id ? r : x)));
-  const eliminarRegistro = (id: string) => actualizarRegistros((lista) => lista.filter((x) => x.id !== id));
 
-  const crearAlimento = (a: Alimento) => {
+  const actualizarPropios = (cambio: (a: Alimento[]) => Alimento[]) => {
     setPropios((prev) => {
-      const nuevos = [a, ...prev];
+      const nuevos = cambio(prev);
       guardarPropios(nuevos);
       return nuevos;
+    });
+  };
+
+  const borrarAlimento = (a: Alimento) => {
+    const posicion = propios.findIndex((x) => x.id === a.id);
+    actualizarPropios((lista) => lista.filter((x) => x.id !== a.id));
+    avisar({
+      texto: `${a.nombre}: borrado de tus alimentos`,
+      deshacer: () => actualizarPropios((lista) => [...lista.slice(0, posicion), a, ...lista.slice(posicion)]),
     });
   };
 
@@ -86,6 +126,7 @@ export default function App() {
 
   if (!perfil) return <Bienvenida alTerminar={cambiarPerfil} />;
 
+  const meta = calcularMeta(perfil);
   const alimentoDe = (r: Registro) => alimentos.find((a) => a.id === r.alimentoId);
 
   return (
@@ -100,13 +141,16 @@ export default function App() {
             alAgregar={setAgregarA}
             alEditar={setEditando}
             alCopiar={agregarRegistros}
+            alQuitar={quitarRegistros}
           />
         )}
-        {pestana === 'progreso' && <Progreso />}
+        {pestana === 'progreso' && <Progreso perfil={perfil} registros={registros} alIrAHoy={() => setPestana('hoy')} />}
         {pestana === 'ajustes' && (
           <Ajustes
             perfil={perfil}
             alCambiarPerfil={cambiarPerfil}
+            propios={propios}
+            alBorrarAlimento={borrarAlimento}
             alRestaurar={restaurar}
             tema={tema}
             alCambiarTema={setTema}
@@ -120,9 +164,12 @@ export default function App() {
           alimentos={alimentos}
           registros={registros}
           fecha={fecha}
+          metaKcal={meta.kcal}
           comidaInicial={agregarA}
           alAgregar={(r) => agregarRegistros([r])}
-          alCrearAlimento={crearAlimento}
+          alQuitar={quitarRegistros}
+          alCrearAlimento={(a) => actualizarPropios((lista) => [a, ...lista])}
+          alBorrarAlimento={borrarAlimento}
           alCerrar={() => setAgregarA(null)}
         />
       )}
@@ -131,26 +178,42 @@ export default function App() {
         <DetalleAlimento
           alimento={alimentoDe(editando)!}
           registro={editando}
+          comida={editando.comida}
+          metaKcal={meta.kcal}
           alConfirmar={(porcion, cantidad, comida) => {
-            const a = alimentoDe(editando)!;
-            reemplazarRegistro(crearRegistro(a, editando.fecha, comida, porcion, cantidad, editando.id));
+            reemplazarRegistro(crearRegistro(alimentoDe(editando)!, editando.fecha, comida, porcion, cantidad, editando.id));
             setEditando(null);
           }}
-          alEliminar={() => {
-            eliminarRegistro(editando.id);
+          alQuitar={() => {
+            const quitado = editando;
+            quitarRegistros([quitado.id]);
             setEditando(null);
+            avisar({ texto: `${quitado.nombre}: quitado del diario`, deshacer: () => agregarRegistros([quitado]) });
           }}
           alCerrar={() => setEditando(null)}
         />
       )}
       {editando && !alimentoDe(editando) && (
-        <div className="hoja-fondo" onClick={() => setEditando(null)}>
-          <div className="hoja" onClick={(e) => e.stopPropagation()}>
-            <h3>{editando.nombre}</h3>
-            <p className="suave">Este alimento ya no existe en la lista, solo se puede borrar.</p>
-            <button className="boton-peligro" onClick={() => { eliminarRegistro(editando.id); setEditando(null); }}>Borrar</button>
-          </div>
-        </div>
+        <Hoja
+          titulo={editando.nombre}
+          subtitulo="Este alimento ya no está en tu lista, así que solo se puede quitar del diario."
+          alCerrar={() => setEditando(null)}
+          pie={
+            <button
+              className="boton-principal peligro"
+              onClick={() => {
+                quitarRegistros([editando.id]);
+                setEditando(null);
+              }}
+            >
+              Quitar del diario
+            </button>
+          }
+        >
+          <p>
+            {Math.round(editando.kcal)} kcal, anotado en {editando.comida}.
+          </p>
+        </Hoja>
       )}
     </div>
   );

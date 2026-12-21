@@ -1,14 +1,16 @@
+import Icono, { type NombreIcono } from './Icono';
+
 export type Pestana = 'hoy' | 'progreso' | 'ajustes';
 
-const PESTANAS: { id: Pestana; texto: string; icono: string }[] = [
-  { id: 'hoy', texto: 'Hoy', icono: '🥑' },
-  { id: 'progreso', texto: 'Progreso', icono: '📈' },
-  { id: 'ajustes', texto: 'Ajustes', icono: '⚙️' },
+const PESTANAS: { id: Pestana; texto: string; icono: NombreIcono }[] = [
+  { id: 'hoy', texto: 'Hoy', icono: 'aguacate' },
+  { id: 'progreso', texto: 'Progreso', icono: 'progreso' },
+  { id: 'ajustes', texto: 'Ajustes', icono: 'ajustes' },
 ];
 
 export default function BarraNavegacion({ actual, alCambiar }: { actual: Pestana; alCambiar: (p: Pestana) => void }) {
   return (
-    <nav className="navegacion">
+    <nav className="navegacion" aria-label="Secciones">
       {PESTANAS.map((p) => (
         <button
           key={p.id}
@@ -16,7 +18,9 @@ export default function BarraNavegacion({ actual, alCambiar }: { actual: Pestana
           onClick={() => alCambiar(p.id)}
           aria-current={actual === p.id ? 'page' : undefined}
         >
-          <span aria-hidden="true">{p.icono}</span>
+          <span className="pestana-icono">
+            <Icono nombre={p.icono} />
+          </span>
           {p.texto}
         </button>
       ))}

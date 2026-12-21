@@ -1,0 +1,43 @@
+# Pulido antes de publicar la etapa 2 (versión 0.3.0)
+
+Pedido: "pulir bastantes cosas" antes de subir. El teclado tapaba el botón de
+continuar, la fecha de nacimiento era incómoda y algunas pantallas se veían muy
+básicas.
+
+## Formularios y teclado
+- Al abrir el teclado, la pantalla se encoge y el botón **Siguiente** o **Guardar**
+  queda justo encima del teclado. Ya no hay que esconderlo.
+- La tecla "Siguiente" del teclado pasa al próximo campo (por ejemplo, al crear
+  un alimento) y en el último campo guarda.
+- **Fecha de nacimiento** con tres ruedas (día, mes, año) que muestran la edad
+  al instante: "Tienes 28 años".
+- **Altura** y **peso** también con ruedas (el peso con décimas: 78,5 kg).
+- Sexo, actividad y objetivo se eligen con un toque y pasan solos al siguiente paso.
+- Al final se explica cómo se calculó la meta, paso por paso.
+
+## Dentro de la app
+- Diseño nuevo: colores pulpa y cáscara, letra Nunito, íconos propios.
+- **Medidor aguacate**: la cáscara se llena a medida que comes y la semilla dice
+  cuántas calorías quedan (o cuántas te pasaste, en naranja).
+- Semana de lunes a domingo arriba de Hoy, con un punto en los días con registros.
+- Cada comida muestra su parte de la meta ("400 de 533 kcal") y sus macros.
+- **Copiar del día anterior** en cada comida.
+- **Deshacer** después de agregar, quitar o copiar.
+- Agregar alimento: "Usados hace poco", agregar con un toque y crear un alimento
+  si no aparece en la búsqueda.
+- Detalle del alimento: porciones caseras o gramos, cantidades rápidas (½, 1, 1½, 2),
+  cuánto aporta y qué parte de la meta del día es.
+- **Progreso**: promedio, días anotados, racha, gráfica de 7 días con la meta y
+  tabla con los datos.
+- **Ajustes**: cada dato del perfil se cambia en su propia hoja; meta propia
+  (por ejemplo, la de un nutricionista); copias de seguridad con la fecha de la última.
+- El gesto **atrás** del celular cierra la ventana abierta o vuelve a Hoy, en vez
+  de cerrar la app.
+
+## Cómo se probó
+- Pruebas automáticas de los cálculos (25 pruebas).
+- Recorrido completo en un celular simulado (tamaño Pixel 7), en modo claro y
+  oscuro, incluyendo el teclado abierto.
+
+## Pendiente
+- **Logo nuevo**: hay tres opciones; falta elegir una para ponerla como ícono.
