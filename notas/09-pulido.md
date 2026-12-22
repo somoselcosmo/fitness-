@@ -79,6 +79,24 @@ siempre se quieren ver los alimentos usados hace poco.
 - Al escribir en el buscador se esconden y se busca en todos los alimentos; al
   borrar la búsqueda vuelve el filtro que estaba.
 
+## Categoría de los alimentos propios (versión 0.6.1)
+Pedido: al agregar un producto propio, la app no dejaba escogerle una categoría.
+- «Crear alimento» tiene el campo **Categoría** (opcional), con las mismas
+  categorías de los filtros y dos más, para productos comprados que no cabían en
+  ninguna: **Comida rápida** y **Mecato y paquetes**. Su filtro sale cuando hay
+  al menos un alimento con esa categoría.
+- El alimento sale de primero en el filtro de su categoría. También está en
+  «Creados por ti», que ahora los muestra separados por categoría.
+- Si se está viendo un filtro (por ejemplo, Bebidas) y se crea un alimento, ya
+  viene con esa categoría. Si se estaba buscando, la app no la adivina.
+- Los alimentos creados antes quedan «Sin categoría» y ahora **se pueden cambiar**:
+  en Ajustes → Alimentos creados por ti, o tocando el alimento → «Cambiar datos o
+  categoría». Sirve también para corregir el nombre, la porción, las calorías o los
+  macros. Lo que ya está anotado en el diario no cambia.
+- La copia de seguridad guarda la categoría. Las copias de antes siguen sirviendo.
+- Se probó con 53 pruebas automáticas y en un celular simulado, grande y pequeño,
+  claro y oscuro, con el teclado abierto y con el gesto «atrás».
+
 ## Cómo se probó
 - Pruebas automáticas de los cálculos, los alimentos nuevos y el orden de los
   grupos (29 pruebas).

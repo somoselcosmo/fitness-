@@ -19,7 +19,7 @@ claras y las decisiones abiertas estén cerradas, pasamos a programar.
 | [06-diseno.md](06-diseno.md) | Estilo visual: colores, tipografía, pantallas |
 | [07-etapa-1.md](07-etapa-1.md) | Detalle de la primera etapa: perfil, meta y pantalla Hoy |
 | [08-etapa-2.md](08-etapa-2.md) | Etapa 2: diario de comidas |
-| [09-pulido.md](09-pulido.md) | Pulido antes de publicar la etapa 2: teclado, ruedas, diseño nuevo, logo, filtros en Agregar |
+| [09-pulido.md](09-pulido.md) | Pulido de la etapa 2: teclado, ruedas, diseño nuevo, logo, filtros en Agregar y categoría de los alimentos propios |
 | [10-agua.md](10-agua.md) | Registro de agua: vasos en Hoy y meta de agua |
 | [11-peso-ritmo-suplementos.md](11-peso-ritmo-suplementos.md) | Registro de peso con gráfica, ritmo para subir y lista de suplementos |
 | [bitacora.md](bitacora.md) | Registro de lo que vamos decidiendo, con fecha |

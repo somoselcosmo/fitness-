@@ -28,6 +28,19 @@ describe('copias de seguridad', () => {
     expect(d.suplementos).toEqual([{ id: 'c', nombre: 'Creatina', cantidad: '5 g' }, { id: 'v', nombre: 'Vitamina D' }]);
     expect(d.tomas).toEqual({ '2026-12-20': ['c', 'v'] });
   });
+  it('conserva la categoría de tus alimentos; si no existe, quedan en «Creados por ti»', () => {
+    const d = leerRespaldo(JSON.stringify({
+      app: 'avocado', version: 4, perfil: null, registros: [],
+      alimentosPropios: [
+        { id: 'a', nombre: 'Jugo de caja', categoria: 'Bebidas', propio: true },
+        { id: 'b', nombre: 'De una versión vieja', categoria: 'Mis alimentos' },
+        { id: 'c', nombre: 'Sin categoría', categoria: 'Creados por ti', propio: true },
+        null,
+      ],
+    }));
+    expect(d.alimentosPropios.map((a) => a.categoria)).toEqual(['Bebidas', 'Creados por ti', 'Creados por ti']);
+    expect(d.alimentosPropios.every((a) => a.propio)).toBe(true);
+  });
   it('una copia de antes se lee sin lo que no tenía', () => {
     const d = leerRespaldo(JSON.stringify({ app: 'avocado', version: 2, perfil: null, registros: [], alimentosPropios: [] }));
     expect(d).toEqual(vacia);

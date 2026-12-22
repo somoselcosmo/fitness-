@@ -11,6 +11,8 @@
 - Tocar un alimento del diario permite **cambiar la cantidad, moverlo de comida o quitarlo**.
 - **Navegar entre días** (‹ ›) y **copiar una comida del día anterior**.
 - **Crear alimentos propios** con los datos de la etiqueta (por porción).
+  Desde la versión 0.6.1 se les pone categoría y se pueden cambiar
+  (ver [09-pulido.md](09-pulido.md)).
 - El anillo y las barras se llenan con lo registrado; si te pasas, se ve en color semilla.
 - El respaldo ahora incluye el diario y los alimentos propios.
 

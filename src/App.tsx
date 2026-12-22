@@ -4,7 +4,7 @@ import {
   leerAgua, leerPerfil, leerPesos, leerPropios, leerRegistros, leerSuplementos, leerTema, leerTomas,
   type Agua, type DatosRestaurados,
 } from './lib/almacen';
-import { ALIMENTOS, CREADOS_POR_TI } from './datos/alimentos';
+import { ALIMENTOS } from './datos/alimentos';
 import { calcularMeta } from './lib/calculos';
 import { hoyISO } from './lib/fechas';
 import { crearRegistro } from './lib/nutricion';
@@ -35,9 +35,7 @@ function Aplicacion() {
   const avisar = useAviso();
   const [perfil, setPerfil] = useState<Perfil | null>(leerPerfil);
   const [registros, setRegistros] = useState<Registro[]>(leerRegistros);
-  const [propios, setPropios] = useState<Alimento[]>(() =>
-    leerPropios().map((a) => ({ ...a, categoria: CREADOS_POR_TI, propio: true })),
-  );
+  const [propios, setPropios] = useState<Alimento[]>(leerPropios);
   const [agua, setAgua] = useState<Agua>(leerAgua);
   const [pesos, setPesos] = useState<Pesos>(leerPesos);
   const [suplementos, setSuplementos] = useState<Suplemento[]>(leerSuplementos);
@@ -195,6 +193,10 @@ function Aplicacion() {
     });
   };
 
+  /** Guarda un alimento propio: uno nuevo queda de primero; uno que ya existe se cambia en su lugar. */
+  const guardarAlimento = (a: Alimento) =>
+    actualizarPropios((lista) => (lista.some((x) => x.id === a.id) ? lista.map((x) => (x.id === a.id ? a : x)) : [a, ...lista]));
+
   const borrarAlimento = (a: Alimento) => {
     const posicion = propios.findIndex((x) => x.id === a.id);
     actualizarPropios((lista) => lista.filter((x) => x.id !== a.id));
@@ -258,6 +260,7 @@ function Aplicacion() {
             alGuardarSuplemento={guardarSuplemento}
             alQuitarSuplemento={quitarSuplemento}
             propios={propios}
+            alGuardarAlimento={guardarAlimento}
             alBorrarAlimento={borrarAlimento}
             alRestaurar={restaurar}
             tema={tema}
@@ -276,7 +279,7 @@ function Aplicacion() {
           comidaInicial={agregarA}
           alAgregar={(r) => agregarRegistros([r])}
           alQuitar={quitarRegistros}
-          alCrearAlimento={(a) => actualizarPropios((lista) => [a, ...lista])}
+          alGuardarAlimento={guardarAlimento}
           alBorrarAlimento={borrarAlimento}
           alCerrar={() => setAgregarA(null)}
         />

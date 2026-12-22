@@ -85,6 +85,14 @@ se anota la respuesta en [bitacora.md](bitacora.md) y se tacha aquí.
     - Ver **más de 3 meses** en la gráfica.
     - Aviso en Hoy si pasan más de 7 días sin pesarse.
 
+18. **Categorías de los alimentos que creo**.
+    - ~~Escoger la categoría al crear un alimento~~ → hecho en la versión 0.6.1, y
+      también se pueden cambiar los que ya existían (ver [09-pulido.md](09-pulido.md)).
+    Ideas que siguen abiertas (sin programar):
+    - Crear **categorías propias**, con el nombre que uno quiera.
+    - Traer en la base alimentos de **comida rápida y mecato** (hamburguesa, pizza,
+      perro caliente, papas de paquete), con valores aproximados.
+
 ## Técnica (ver [04-tecnologia.md](04-tecnologia.md))
 10. ~~¿PWA o nativa?~~ → **App web instalable (PWA)**, publicada en **GitHub Pages**.
 11. ~~¿Dónde se guardan los datos?~~ → **En el teléfono**, con exportar/importar respaldo.

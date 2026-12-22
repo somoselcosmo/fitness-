@@ -37,12 +37,18 @@ const GRS = 'Grasas, salsas y dulces';
 const TIP = 'Platos típicos';
 const SUP = 'Suplementos';
 const SEC = 'Maní y frutos secos';
+// Estas dos no tienen alimentos en la base: son para los que creas tú (el filtro sale cuando hay alguno).
+const RAP = 'Comida rápida';
+const MEC = 'Mecato y paquetes';
 
-/** Grupo de los alimentos que creas tú. */
+/** Grupo de los alimentos que creas tú y no tienen categoría. */
 export const CREADOS_POR_TI = 'Creados por ti';
 
 /** Orden de los grupos en «Agregar alimento»: primero lo que más se busca. */
-export const GRUPOS_EN_ORDEN = [CREADOS_POR_TI, TIP, PRO, CER, GRA, TUB, LAC, FRU, VER, BEB, GRS, SEC, SUP];
+export const GRUPOS_EN_ORDEN = [CREADOS_POR_TI, TIP, RAP, PRO, CER, GRA, TUB, LAC, FRU, VER, BEB, MEC, GRS, SEC, SUP];
+
+/** Las categorías que se le pueden poner a un alimento propio, en el mismo orden de los filtros. */
+export const CATEGORIAS = GRUPOS_EN_ORDEN.filter((g) => g !== CREADOS_POR_TI);
 
 export const ALIMENTOS: Alimento[] = [
   // Cereales y panes

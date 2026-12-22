@@ -418,6 +418,32 @@ svg {
   border-radius: 18px;
 }
 
+/* Campo que abre una hoja para escoger (la categoría de un alimento). */
+.campo-boton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+
+.campo-boton .sin-escoger {
+  color: var(--suave);
+  opacity: 0.75;
+  font-weight: 500;
+}
+
+.campo-boton > svg {
+  flex: none;
+  color: var(--suave);
+}
+
+/* Al volver de la hoja, el foco queda en el botón: el marco solo hace falta con teclado. */
+.campo-boton:focus:not(:focus-visible) {
+  border-color: var(--linea-fuerte);
+  box-shadow: none;
+}
+
 .formulario {
   display: flex;
   flex-direction: column;
@@ -460,6 +486,37 @@ svg {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
+}
+
+/* Categorías en dos columnas, para verlas todas sin deslizar. */
+.categorias {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.categorias button {
+  min-height: 54px;
+  padding: 8px 14px;
+  text-align: left;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--texto);
+  background: var(--tarjeta);
+  border: 1.5px solid var(--linea);
+  border-radius: 14px;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.categorias button:active {
+  background: var(--pulpa-suave);
+}
+
+.categorias button.activa {
+  background: var(--principal);
+  border-color: var(--principal);
+  color: var(--sobre-principal);
 }
 
 /* ---------- Chips y selector segmentado ---------- */
@@ -2158,6 +2215,10 @@ button.fila:active {
   background: var(--pulpa-suave);
 }
 
+.hoja button.fila:active {
+  background: var(--pulpa);
+}
+
 /* El marco del foco va por dentro: la lista recorta lo que se sale. */
 .fila:focus-visible {
   outline-offset: -4px;
@@ -2190,10 +2251,6 @@ button.fila:active {
   font-weight: 600;
   color: var(--suave);
   text-align: right;
-}
-
-.fila.fija {
-  padding-right: 6px;
 }
 
 .tarjeta-meta {

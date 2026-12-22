@@ -30,7 +30,7 @@ Como todo es importante, lo hacemos por etapas para que la app sirva desde el pr
 
 ## 3. Base de datos de alimentos
 - ✅ Alimentos comunes con calorías y macros por 100 g.
-- ✅ Poder crear mis propios alimentos.
+- ✅ Poder crear mis propios alimentos, con su categoría (desde la versión 0.6.1), y cambiarlos.
 - ✅ Fuente principal: alimentos colombianos (Tabla de Composición de Alimentos Colombianos del ICBF) + platos típicos paisas.
 - 🔜 Open Food Facts para productos empacados (código de barras).
 - 🔜 Recetas propias (suma de ingredientes).

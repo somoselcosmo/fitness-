@@ -7,10 +7,11 @@ import {
 import { ajusteObjetivo, calcularMeta, edad } from '../lib/calculos';
 import { haceCuanto, hoyISO } from '../lib/fechas';
 import { decimal, entero } from '../lib/formato';
-import { nuevoId, nutrientesDe } from '../lib/nutricion';
+import { nombreCategoria, nuevoId, nutrientesDe } from '../lib/nutricion';
 import { SUGERENCIAS } from '../lib/suplementos';
 import type { Alimento, Perfil, Suplemento, Tema } from '../lib/tipos';
 import Confirmar from './Confirmar';
+import CrearAlimento from './CrearAlimento';
 import Hoja from './Hoja';
 import Icono from './Icono';
 import { useAviso } from './aviso';
@@ -31,6 +32,7 @@ interface Props {
   alGuardarSuplemento: (s: Suplemento) => void;
   alQuitarSuplemento: (s: Suplemento) => void;
   propios: Alimento[];
+  alGuardarAlimento: (a: Alimento) => void;
   alBorrarAlimento: (a: Alimento) => void;
   alRestaurar: (d: DatosRestaurados) => void;
   tema: Tema;
@@ -40,12 +42,14 @@ interface Props {
 type Campo = 'nombre' | 'sexo' | 'nacimiento' | 'altura' | 'peso' | 'actividad' | 'objetivo' | 'ritmo' | 'meta' | 'agua';
 
 export default function Ajustes({
-  perfil, alCambiarPerfil, alAnotarPeso, suplementos, alGuardarSuplemento, alQuitarSuplemento, propios, alBorrarAlimento,
+  perfil, alCambiarPerfil, alAnotarPeso, suplementos, alGuardarSuplemento, alQuitarSuplemento, propios, alGuardarAlimento, alBorrarAlimento,
   alRestaurar, tema, alCambiarTema,
 }: Props) {
   const avisar = useAviso();
   const [editando, setEditando] = useState<Campo | null>(null);
   const [viendoPropios, setViendoPropios] = useState(false);
+  /** El alimento propio que se está cambiando (encima de la lista) */
+  const [cambiandoAlimento, setCambiandoAlimento] = useState<Alimento | null>(null);
   /** El suplemento que se edita, o 'nuevo' para agregar uno */
   const [editandoSuplemento, setEditandoSuplemento] = useState<Suplemento | 'nuevo' | null>(null);
   const [borrandoTodo, setBorrandoTodo] = useState(false);
@@ -299,7 +303,11 @@ export default function Ajustes({
       )}
 
       {viendoPropios && (
-        <Hoja titulo="Alimentos creados por ti" alCerrar={() => setViendoPropios(false)}>
+        <Hoja
+          titulo="Alimentos creados por ti"
+          subtitulo={propios.length > 0 ? 'Toca uno para cambiar sus datos o su categoría.' : undefined}
+          alCerrar={() => setViendoPropios(false)}
+        >
           {propios.length === 0 ? (
             <p className="nota">Todavía no has creado alimentos. Puedes crearlos desde el buscador, copiando los datos de la etiqueta.</p>
           ) : (
@@ -307,15 +315,16 @@ export default function Ajustes({
               {propios.map((a) => {
                 const p = a.porciones[0];
                 return (
-                  <li key={a.id} className="fila fija">
-                    <span className="fila-etiqueta">
-                      {a.nombre}
-                      <small>
-                        1 {p.nombre} ({p.gramos} g): {entero(nutrientesDe(a, p.gramos).kcal)} kcal
-                      </small>
-                    </span>
-                    <button className="boton-icono" onClick={() => alBorrarAlimento(a)} aria-label={`Borrar ${a.nombre}`}>
-                      <Icono nombre="papelera" tamano={20} />
+                  <li key={a.id}>
+                    <button className="fila" onClick={() => setCambiandoAlimento(a)}>
+                      <span className="fila-etiqueta">
+                        {a.nombre}
+                        <small>
+                          1 {p.nombre} ({p.gramos} g): {entero(nutrientesDe(a, p.gramos).kcal)} kcal
+                        </small>
+                        <small>{nombreCategoria(a.categoria)}</small>
+                      </span>
+                      <Icono nombre="adelante" tamano={18} />
                     </button>
                   </li>
                 );
@@ -323,6 +332,22 @@ export default function Ajustes({
             </ul>
           )}
         </Hoja>
+      )}
+
+      {cambiandoAlimento && (
+        <CrearAlimento
+          alimento={cambiandoAlimento}
+          alGuardar={(a) => {
+            alGuardarAlimento(a);
+            setCambiandoAlimento(null);
+            avisar({ texto: 'Guardado' });
+          }}
+          alBorrar={() => {
+            setCambiandoAlimento(null);
+            alBorrarAlimento(cambiandoAlimento);
+          }}
+          alCerrar={() => setCambiandoAlimento(null)}
+        />
       )}
 
       {copiaPendiente && (

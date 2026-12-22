@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CREADOS_POR_TI } from '../datos/alimentos';
 import { entero, fraccion } from '../lib/formato';
 import { COMIDAS, gramosDe, nombreComida, nutrientesDe } from '../lib/nutricion';
 import type { Alimento, Comida, Registro } from '../lib/tipos';
@@ -14,6 +15,8 @@ interface Props {
   registro?: Registro;
   alConfirmar: (porcion: string, cantidad: number, comida: Comida) => void;
   alQuitar?: () => void;
+  /** Cambiar los datos o la categoría (solo los alimentos propios) */
+  alCambiarAlimento?: () => void;
   alBorrarAlimento?: () => void;
   alCerrar: () => void;
 }
@@ -21,9 +24,15 @@ interface Props {
 const RAPIDAS_PORCION = [0.5, 1, 1.5, 2];
 const RAPIDAS_GRAMOS = [50, 100, 150, 200];
 
-export default function DetalleAlimento({ alimento, comida: comidaInicial, metaKcal, registro, alConfirmar, alQuitar, alBorrarAlimento, alCerrar }: Props) {
-  const [porcion, setPorcion] = useState(registro?.porcion ?? alimento.porciones[0].nombre);
-  const [texto, setTexto] = useState(String(registro?.cantidad ?? 1).replace('.', ','));
+export default function DetalleAlimento({
+  alimento, comida: comidaInicial, metaKcal, registro, alConfirmar, alQuitar, alCambiarAlimento, alBorrarAlimento, alCerrar,
+}: Props) {
+  // Si cambiaste el alimento y esa porción ya no existe, el registro se muestra en gramos.
+  const sinPorcion = !!registro && registro.porcion !== 'g' && !alimento.porciones.some((p) => p.nombre === registro.porcion);
+  const [porcion, setPorcion] = useState(sinPorcion ? 'g' : (registro?.porcion ?? alimento.porciones[0].nombre));
+  const [texto, setTexto] = useState(
+    sinPorcion ? String(Math.round(registro.gramos)) : String(registro?.cantidad ?? 1).replace('.', ','),
+  );
   const [comida, setComida] = useState<Comida>(comidaInicial);
 
   const enGramos = porcion === 'g';
@@ -51,11 +60,16 @@ export default function DetalleAlimento({ alimento, comida: comidaInicial, metaK
   };
 
   const accion = registro ? 'Guardar cambios' : `Agregar ${nombreComida(comida).conArticulo}`;
+  const grupo = !alimento.propio
+    ? alimento.categoria
+    : alimento.categoria === CREADOS_POR_TI
+      ? 'Creado por ti'
+      : `Creado por ti, en ${alimento.categoria}`;
 
   return (
     <Hoja
       titulo={alimento.nombre}
-      subtitulo={`${alimento.categoria}. 100 g tienen ${entero(alimento.kcal)} kcal.`}
+      subtitulo={`${grupo}. 100\u00a0g tienen ${entero(alimento.kcal)}\u00a0kcal.`}
       alCerrar={alCerrar}
       pie={
         <button className="boton-principal" disabled={!valida} onClick={() => alConfirmar(porcion, cantidad, comida)}>
@@ -159,6 +173,12 @@ export default function DetalleAlimento({ alimento, comida: comidaInicial, metaK
         <button className="boton-texto peligro" onClick={alQuitar}>
           <Icono nombre="papelera" tamano={18} />
           Quitar del diario
+        </button>
+      )}
+      {alCambiarAlimento && (
+        <button className="boton-texto" onClick={alCambiarAlimento}>
+          <Icono nombre="lapiz" tamano={18} />
+          Cambiar datos o categoría
         </button>
       )}
       {alBorrarAlimento && (

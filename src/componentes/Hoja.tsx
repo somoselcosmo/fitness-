@@ -22,7 +22,12 @@ export default function Hoja({ titulo, subtitulo, alCerrar, children, pie }: Pro
   useEffect(() => {
     const previo = document.activeElement as HTMLElement | null;
     ref.current?.focus({ preventScroll: true });
-    const alTeclear = (e: KeyboardEvent) => e.key === 'Escape' && cerrar.current();
+    const alTeclear = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      // Con dos hojas abiertas, solo se cierra la de encima.
+      const hojas = document.querySelectorAll('.hoja');
+      if (hojas[hojas.length - 1] === ref.current) cerrar.current();
+    };
     window.addEventListener('keydown', alTeclear);
     return () => {
       window.removeEventListener('keydown', alTeclear);

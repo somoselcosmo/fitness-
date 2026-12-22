@@ -46,6 +46,7 @@ export interface Porcion {
 export interface Alimento {
   id: string;
   nombre: string;
+  /** Grupo en «Agregar alimento». Los propios sin categoría quedan en «Creados por ti» */
   categoria: string;
   kcal: number;
   proteinas: number;

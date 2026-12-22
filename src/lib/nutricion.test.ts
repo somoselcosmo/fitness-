@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { ALIMENTOS, GRUPOS_EN_ORDEN } from '../datos/alimentos';
-import { buscar, crearRegistro, gramosDe, normalizar, sumar } from './nutricion';
+import { ALIMENTOS, CATEGORIAS, CREADOS_POR_TI, GRUPOS_EN_ORDEN } from '../datos/alimentos';
+import { agrupar, buscar, crearRegistro, gramosDe, normalizar, sumar } from './nutricion';
 import { sumarDias, aISO } from './fechas';
+import type { Alimento } from './tipos';
 
 const arepa = ALIMENTOS.find((a) => a.id === 'arepa-blanca')!;
 
@@ -78,5 +79,32 @@ describe('alimentos para entrenar', () => {
   it('la creatina se puede anotar aunque no tenga calorías', () => {
     const creatina = ALIMENTOS.find((a) => a.id === 'creatina')!;
     expect(crearRegistro(creatina, '2026-12-21', 'desayuno', 'porción', 1).kcal).toBe(0);
+  });
+});
+
+describe('categorías', () => {
+  const propio = (id: string, categoria: string): Alimento => ({ ...arepa, id, nombre: id, categoria, propio: true });
+
+  it('un alimento propio sale de primero en su categoría y no se repite', () => {
+    const grupos = agrupar([propio('jugo', 'Bebidas'), propio('algo', CREADOS_POR_TI), ...ALIMENTOS]);
+    const bebidas = grupos.find(([g]) => g === 'Bebidas')![1];
+    expect(bebidas[0].id).toBe('jugo');
+    expect(bebidas).toHaveLength(ALIMENTOS.filter((a) => a.categoria === 'Bebidas').length + 1);
+    expect(grupos.flatMap(([, lista]) => lista)).toHaveLength(ALIMENTOS.length + 2);
+  });
+  it('los que no tienen categoría quedan arriba, aparte', () => {
+    const [primero] = agrupar([propio('jugo', 'Bebidas'), propio('algo', CREADOS_POR_TI), ...ALIMENTOS]);
+    expect(primero[0]).toBe(CREADOS_POR_TI);
+    expect(primero[1].map((a) => a.id)).toEqual(['algo']);
+  });
+  it('los grupos salen en el orden de los filtros, y solo los que tienen alimentos', () => {
+    const base = agrupar(ALIMENTOS).map(([g]) => g);
+    expect(base).toEqual(GRUPOS_EN_ORDEN.filter((g) => base.includes(g)));
+    expect(base).not.toContain('Comida rápida');
+    expect(agrupar([propio('pizza', 'Comida rápida'), ...ALIMENTOS]).map(([g]) => g).slice(0, 2)).toEqual(['Platos típicos', 'Comida rápida']);
+  });
+  it('se puede escoger cualquier categoría de la base', () => {
+    expect(ALIMENTOS.filter((a) => !CATEGORIAS.includes(a.categoria))).toEqual([]);
+    expect(CATEGORIAS).not.toContain(CREADOS_POR_TI);
   });
 });

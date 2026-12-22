@@ -1,3 +1,4 @@
+import { CATEGORIAS, CREADOS_POR_TI } from '../datos/alimentos';
 import type { Alimento, Perfil, Pesos, Registro, Suplemento, Tema, Tomas } from './tipos';
 
 // Los datos se guardan en el almacenamiento del navegador del celular (localStorage).
@@ -31,7 +32,13 @@ export const guardarPerfil = (p: Perfil | null) => escribir(CLAVE_PERFIL, p);
 export const leerRegistros = () => leer<Registro[]>(CLAVE_REGISTROS, []);
 export const guardarRegistros = (r: Registro[]) => escribir(CLAVE_REGISTROS, r);
 
-export const leerPropios = () => leer<Alimento[]>(CLAVE_PROPIOS, []);
+/** Los alimentos propios, con una categoría que exista. Los que no tienen (o es de otra versión) quedan en «Creados por ti». */
+const limpiarPropios = (lista: unknown): Alimento[] =>
+  (Array.isArray(lista) ? lista : [])
+    .filter((a: Alimento | null) => a && typeof a === 'object')
+    .map((a: Alimento) => ({ ...a, categoria: CATEGORIAS.includes(a.categoria) ? a.categoria : CREADOS_POR_TI, propio: true }));
+
+export const leerPropios = () => limpiarPropios(leer<unknown>(CLAVE_PROPIOS, []));
 export const guardarPropios = (a: Alimento[]) => escribir(CLAVE_PROPIOS, a);
 
 /** Agua tomada cada día, en ml: { "2026-12-22": 1500 }. Los días sin agua no aparecen. */
@@ -145,7 +152,7 @@ export function leerRespaldo(texto: string): DatosRestaurados {
   return {
     perfil: datos.perfil ?? null,
     registros: Array.isArray(datos.registros) ? datos.registros : [],
-    alimentosPropios: Array.isArray(datos.alimentosPropios) ? datos.alimentosPropios : [],
+    alimentosPropios: limpiarPropios(datos.alimentosPropios),
     agua: limpiarAgua(datos.agua),
     pesos: limpiarPesos(datos.pesos),
     suplementos: limpiarSuplementos(datos.suplementos),

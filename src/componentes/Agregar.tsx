@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
-import { GRUPOS_EN_ORDEN } from '../datos/alimentos';
+import { CATEGORIAS, CREADOS_POR_TI } from '../datos/alimentos';
 import { entero } from '../lib/formato';
-import { buscar, COMIDAS, crearRegistro, nombreComida, nutrientesDe, sumar } from '../lib/nutricion';
+import { agrupar, buscar, COMIDAS, crearRegistro, nombreComida, nutrientesDe, SIN_CATEGORIA, sumar } from '../lib/nutricion';
 import { useCapa } from '../lib/useCapa';
 import type { Alimento, Comida, Registro } from '../lib/tipos';
 import DetalleAlimento from './DetalleAlimento';
@@ -17,18 +17,20 @@ interface Props {
   comidaInicial: Comida;
   alAgregar: (r: Registro) => void;
   alQuitar: (ids: string[]) => void;
-  alCrearAlimento: (a: Alimento) => void;
+  /** Guarda un alimento propio, nuevo o cambiado */
+  alGuardarAlimento: (a: Alimento) => void;
   alBorrarAlimento: (a: Alimento) => void;
   alCerrar: () => void;
 }
 
 export default function Agregar(props: Props) {
-  const { alimentos, registros, fecha, metaKcal, comidaInicial, alAgregar, alQuitar, alCrearAlimento, alBorrarAlimento, alCerrar } = props;
+  const { alimentos, registros, fecha, metaKcal, comidaInicial, alAgregar, alQuitar, alGuardarAlimento, alBorrarAlimento, alCerrar } = props;
   const avisar = useAviso();
   const [comida, setComida] = useState<Comida>(comidaInicial);
   const [texto, setTexto] = useState('');
   const [elegido, setElegido] = useState<Alimento | null>(null);
-  const [creando, setCreando] = useState(false);
+  /** Formulario abierto: para crear un alimento ('nuevo') o para cambiar uno propio */
+  const [formulario, setFormulario] = useState<Alimento | 'nuevo' | null>(null);
   /** Qué se ve debajo del buscador: 'todos', 'recientes' o el nombre de un grupo. */
   const [filtro, setFiltro] = useState('todos');
   const listaRef = useRef<HTMLDivElement>(null);
@@ -51,18 +53,16 @@ export default function Agregar(props: Props) {
   const resultados = useMemo(() => buscar(alimentos, texto), [alimentos, texto]);
   const buscando = texto.trim().length > 0;
 
-  // Grupos en el orden de GRUPOS_EN_ORDEN (los platos típicos arriba); un grupo nuevo va al final.
-  const grupos = useMemo(() => {
-    const m = new Map<string, Alimento[]>();
-    for (const a of alimentos) m.set(a.categoria, [...(m.get(a.categoria) ?? []), a]);
-    const lugar = (g: string) => (GRUPOS_EN_ORDEN.indexOf(g) + 1 || GRUPOS_EN_ORDEN.length + 1);
-    return [...m.entries()].sort(([a], [b]) => lugar(a) - lugar(b));
-  }, [alimentos]);
+  // Los alimentos propios con categoría salen en su grupo, de primeros.
+  const grupos = useMemo(() => agrupar(alimentos), [alimentos]);
+  const propios = useMemo(() => agrupar(alimentos.filter((a) => a.propio)), [alimentos]);
 
   const filtros = [
     { id: 'todos', nombre: 'Todos' },
     ...(recientes.length > 0 ? [{ id: 'recientes', nombre: 'Recientes' }] : []),
-    ...grupos.map(([g]) => ({ id: g, nombre: g })),
+    // «Creados por ti» trae todos los propios, tengan o no categoría.
+    ...(propios.length > 0 ? [{ id: CREADOS_POR_TI, nombre: CREADOS_POR_TI }] : []),
+    ...grupos.filter(([g]) => g !== CREADOS_POR_TI).map(([g]) => ({ id: g, nombre: g })),
   ];
   // Si el filtro ya no existe (por ejemplo, borraste tu último alimento propio), vuelve a «Todos».
   const filtroActual = filtros.some((f) => f.id === filtro) ? filtro : 'todos';
@@ -84,14 +84,14 @@ export default function Agregar(props: Props) {
     avisar({ texto: `${a.nombre}: agregado ${nombre.conArticulo}`, deshacer: () => alQuitar([r.id]) });
   };
 
-  const fila = (a: Alimento, clave = a.id) => {
+  const fila = (a: Alimento, decirPropio = true) => {
     const p = a.porciones[0];
     return (
-      <li key={clave} className="fila-alimento">
+      <li key={a.id} className="fila-alimento">
         <button className="fila-alimento-info" onClick={() => setElegido(a)}>
           <span className="fila-alimento-nombre">{a.nombre}</span>
           <span className="fila-alimento-detalle">
-            1 {p.nombre} ({p.gramos} g){a.propio ? ', creado por ti' : ''}
+            1 {p.nombre} ({p.gramos} g){a.propio && decirPropio ? ', creado por ti' : ''}
           </span>
         </button>
         <span className="fila-alimento-kcal">{entero(nutrientesDe(a, p.gramos).kcal)} kcal</span>
@@ -101,6 +101,15 @@ export default function Agregar(props: Props) {
       </li>
     );
   };
+
+  /** Los alimentos de cada categoría, con su título. */
+  const secciones = (lista: typeof grupos, tituloSinCategoria: string, decirPropio = true) =>
+    lista.map(([categoria, deEsta]) => (
+      <section key={categoria}>
+        <h2>{categoria === CREADOS_POR_TI ? tituloSinCategoria : categoria}</h2>
+        <ul>{deEsta.map((a) => fila(a, decirPropio))}</ul>
+      </section>
+    ));
 
   return (
     <div className="pantalla-completa" role="dialog" aria-modal="true" aria-label="Agregar alimento">
@@ -171,18 +180,15 @@ export default function Agregar(props: Props) {
             </div>
           )
         ) : filtroActual === 'todos' ? (
-          grupos.map(([categoria, lista]) => (
-            <section key={categoria}>
-              <h2>{categoria}</h2>
-              <ul>{lista.map((a) => fila(a))}</ul>
-            </section>
-          ))
+          secciones(grupos, 'Creados por ti, sin categoría')
         ) : filtroActual === 'recientes' ? (
-          <ul>{recientes.map((a) => fila(a, `reciente-${a.id}`))}</ul>
+          <ul>{recientes.map((a) => fila(a))}</ul>
+        ) : filtroActual === CREADOS_POR_TI ? (
+          secciones(propios, SIN_CATEGORIA, false)
         ) : (
           <ul>{(grupos.find(([g]) => g === filtroActual)?.[1] ?? []).map((a) => fila(a))}</ul>
         )}
-        <button className="boton-secundario crear" onClick={() => setCreando(true)}>
+        <button className="boton-secundario crear" onClick={() => setFormulario('nuevo')}>
           <Icono nombre="mas" tamano={20} />
           {buscando ? `Crear «${texto.trim()}»` : 'Crear un alimento'}
         </button>
@@ -211,6 +217,14 @@ export default function Agregar(props: Props) {
             agregar(elegido, porcion, cantidad);
             setElegido(null);
           }}
+          alCambiarAlimento={
+            elegido.propio
+              ? () => {
+                  setFormulario(elegido);
+                  setElegido(null);
+                }
+              : undefined
+          }
           alBorrarAlimento={
             elegido.propio
               ? () => {
@@ -223,16 +237,23 @@ export default function Agregar(props: Props) {
         />
       )}
 
-      {creando && (
+      {formulario && (
         <CrearAlimento
+          alimento={formulario === 'nuevo' ? undefined : formulario}
           nombreInicial={texto.trim()}
+          // Si estabas viendo una categoría, el alimento nuevo ya viene con ella.
+          categoriaInicial={!buscando && CATEGORIAS.includes(filtroActual) ? filtroActual : undefined}
           alGuardar={(a) => {
-            alCrearAlimento(a);
-            setCreando(false);
-            setTexto('');
+            alGuardarAlimento(a);
+            if (formulario === 'nuevo') setTexto('');
+            setFormulario(null);
             setElegido(a);
           }}
-          alCerrar={() => setCreando(false)}
+          alCerrar={() => {
+            // Si no guardas los cambios, vuelves al detalle de ese alimento.
+            if (formulario !== 'nuevo') setElegido(formulario);
+            setFormulario(null);
+          }}
         />
       )}
     </div>
