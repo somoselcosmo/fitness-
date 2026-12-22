@@ -87,6 +87,17 @@ const RUTAS = {
       <circle cx="12" cy="12" r="1" />
     </>
   ),
+  // Cápsula inclinada, partida por la mitad.
+  pastilla: (
+    <>
+      <rect x="2.6" y="8.4" width="18.8" height="7.2" rx="3.6" transform="rotate(-45 12 12)" />
+      <path d="M9.4 9.4l5.2 5.2" />
+    </>
+  ),
+  // Llama, para las rachas de días seguidos.
+  racha: (
+    <path d="M12 2.8c.5 3.3 5.5 5.4 5.5 10.9a5.5 5.5 0 0 1-11 0c0-2.6 1.3-4.4 2.7-5.5.1 1.8.9 3 2.3 3.4.6-3.1-.7-5.6.5-8.8z" />
+  ),
 } satisfies Record<string, ReactNode>;
 
 export type NombreIcono = keyof typeof RUTAS;

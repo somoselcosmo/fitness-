@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calcularMeta, edad, tmb } from './calculos';
+import { calcularMeta, edad, kilosAlMes, tmb } from './calculos';
 import type { Perfil } from './tipos';
 
 const hoy = new Date(2026, 11, 21);
@@ -32,9 +32,27 @@ describe('calcularMeta', () => {
     expect(m.carbohidratosG).toBe(265);
   });
 
-  it('subir de peso suma 10 %', () => {
+  it('subir de peso suma 10 % (despacio, si no se escoge ritmo)', () => {
     const m = calcularMeta({ ...base, objetivo: 'subir' }, hoy);
     expect(m.kcal).toBe(Math.round(m.gasto * 1.1));
+    expect(calcularMeta({ ...base, objetivo: 'subir', ritmo: 'despacio' }, hoy).kcal).toBe(m.kcal);
+  });
+
+  it('subir más rápido suma 20 %', () => {
+    const m = calcularMeta({ ...base, objetivo: 'subir', ritmo: 'rapido' }, hoy);
+    expect(m.kcal).toBe(Math.round(m.gasto * 1.2));
+  });
+
+  it('el ritmo solo cuenta al subir', () => {
+    expect(calcularMeta({ ...base, ritmo: 'rapido' }, hoy).kcal).toBe(calcularMeta(base, hoy).kcal);
+    expect(calcularMeta({ ...base, objetivo: 'mantener', ritmo: 'rapido' }, hoy).kcal).toBe(calcularMeta(base, hoy).gasto);
+  });
+
+  it('kilos al mes, más o menos', () => {
+    expect(kilosAlMes(270)).toBe(1);
+    expect(kilosAlMes(540)).toBe(2);
+    expect(kilosAlMes(400)).toBe(1.5);
+    expect(kilosAlMes(100)).toBe(0.5);
   });
 
   it('nunca baja del mínimo de seguridad', () => {

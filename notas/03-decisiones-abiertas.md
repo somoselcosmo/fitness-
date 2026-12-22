@@ -39,10 +39,11 @@ se anota la respuesta en [bitacora.md](bitacora.md) y se tacha aquí.
       marca propia es muy distinta, se crea como alimento propio con su etiqueta.
     - ~~Creatina en la base~~ → hecho en la 0.4.1: se puede anotar (5 g, 0 kcal)
       para llevar la cuenta de los días que se toma.
-    - Sigue abierto: **recordar tomarla cada día** con una lista de «Suplementos»
-      en Hoy para marcarla con un toque, con su racha de días.
-    - Falta decidir: ¿solo creatina o también otros suplementos (vitaminas, etc.)?
-      ¿Quiere un recordatorio a una hora?
+    - ~~Lista de «Suplementos» en Hoy~~ → hecho en la versión 0.6.0: se marca con un
+      toque y muestra los días seguidos. Sirve para la creatina y para cualquier otro
+      (ver [11-peso-ritmo-suplementos.md](11-peso-ritmo-suplementos.md)).
+    - Sigue abierto: un **recordatorio a una hora**. Necesita notificaciones, que en
+      una app web instalada son limitadas (sobre todo con la app cerrada).
 
 15. **Subir de peso haciendo ejercicio**. La meta de unas 2.000 kcal salía baja
     porque al crear el perfil se respondió lo que se hacía en ese momento (sin
@@ -51,17 +52,18 @@ se anota la respuesta en [bitacora.md](bitacora.md) y se tacha aquí.
       0.4.1: la pregunta ahora es «¿Cuánto ejercicio vas a hacer?» (Ninguno,
       1 o 2 días, 3 a 5 días, 6 o 7 días por semana, o todos los días y trabajo
       físico). En Ajustes se llama «Ejercicio».
+    - ~~Escoger el **ritmo para subir**~~ → hecho en la versión 0.6.0: Despacio (10 %
+      más, unas 250 kcal) o Más rápido (20 % más, unas 500 kcal). Si no se escoge,
+      queda Despacio (ver [11-peso-ritmo-suplementos.md](11-peso-ritmo-suplementos.md)).
     Propuestas que siguen abiertas (sin programar):
-    - Escoger el **ritmo para subir**: hoy se suma un 10 % fijo (unos 200 a 300 kcal,
-      subida lenta). Opciones: despacio (≈ +250 kcal al día) o más rápido
-      (≈ +500 kcal al día).
-    - Con el registro de peso (ya planeado): si en 2 o 3 semanas el peso no sube,
+    - Con el registro de peso (ya hecho): si en 2 o 3 semanas el peso no sube,
       sugerir subir la meta unas 200 kcal.
+    - Ritmo también para **bajar** de peso (hoy se resta un 20 % fijo).
     - Anotar el ejercicio de cada día y sumar esas calorías: más preciso en teoría,
       pero las calorías quemadas que calculan relojes y apps suelen salir
       exageradas, y habría que bajar el nivel de actividad para no contar el
       ejercicio dos veces. Por ahora se propone no hacerlo.
-    - Falta decidir: ¿qué ritmo para subir por defecto? ¿anotar el ejercicio o no?
+    - Falta decidir: ¿anotar el ejercicio o no?
 
 16. **Registro de agua**.
     - ~~Anotar el agua~~ → hecho en la versión 0.5.0: tarjeta «Agua» en Hoy con
@@ -73,6 +75,15 @@ se anota la respuesta en [bitacora.md](bitacora.md) y se tacha aquí.
     - **Recordatorio** para tomar agua. Necesita notificaciones, que en una app
       web instalada son limitadas (sobre todo con la app cerrada).
     - ¿Contar el café, los jugos o la aguapanela como agua? Por ahora no.
+
+17. **Registro de peso**.
+    - ~~Anotar el peso y ver la gráfica~~ → hecho en la versión 0.6.0, en Progreso
+      (ver [11-peso-ritmo-suplementos.md](11-peso-ritmo-suplementos.md)).
+    Ideas que siguen abiertas (sin programar):
+    - **Peso al que quiero llegar**, con su línea en la gráfica.
+    - Anotar el peso de **otro día** que se olvidó (hoy solo se anota el de hoy).
+    - Ver **más de 3 meses** en la gráfica.
+    - Aviso en Hoy si pasan más de 7 días sin pesarse.
 
 ## Técnica (ver [04-tecnologia.md](04-tecnologia.md))
 10. ~~¿PWA o nativa?~~ → **App web instalable (PWA)**, publicada en **GitHub Pages**.

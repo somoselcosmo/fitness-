@@ -4,12 +4,13 @@ import { calcularMeta, REPARTO_COMIDAS } from '../lib/calculos';
 import { saludo, sumarDias } from '../lib/fechas';
 import { entero, textoPorcion } from '../lib/formato';
 import { COMIDAS, nuevoId, sumar } from '../lib/nutricion';
-import type { Comida, Perfil, Registro } from '../lib/tipos';
+import type { Comida, Perfil, Registro, Suplemento, Tomas } from '../lib/tipos';
 import Icono, { type NombreIcono } from './Icono';
 import MedidorAguacate from './MedidorAguacate';
 import TiraSemana from './TiraSemana';
 import BarraMacro from './BarraMacro';
 import TarjetaAgua from './Agua';
+import TarjetaSuplementos from './Suplementos';
 import { useAviso } from './aviso';
 
 interface Props {
@@ -20,6 +21,10 @@ interface Props {
   /** Agua anotada en el día que se ve, en ml */
   aguaMl: number;
   alCambiarAgua: (ml: number) => void;
+  suplementos: Suplemento[];
+  tomas: Tomas;
+  /** Marca o quita un suplemento en el día que se ve */
+  alAlternarSuplemento: (id: string) => void;
   alAgregar: (c: Comida) => void;
   alEditar: (r: Registro) => void;
   alCopiar: (r: Registro[]) => void;
@@ -34,7 +39,8 @@ const ICONO_COMIDA: Record<Comida, NombreIcono> = {
 };
 
 export default function Hoy({
-  perfil, fecha, alCambiarFecha, registros, aguaMl, alCambiarAgua, alAgregar, alEditar, alCopiar, alQuitar,
+  perfil, fecha, alCambiarFecha, registros, aguaMl, alCambiarAgua, suplementos, tomas, alAlternarSuplemento,
+  alAgregar, alEditar, alCopiar, alQuitar,
 }: Props) {
   const avisar = useAviso();
   const meta = calcularMeta(perfil);
@@ -143,6 +149,11 @@ export default function Hoy({
           );
         })}
       </section>
+
+      {/* Se marcan una vez al día: van al final para no empujar las comidas hacia abajo. */}
+      {suplementos.length > 0 && (
+        <TarjetaSuplementos suplementos={suplementos} tomas={tomas} fecha={fecha} alAlternar={alAlternarSuplemento} />
+      )}
     </>
   );
 }

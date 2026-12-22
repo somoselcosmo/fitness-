@@ -1,15 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  guardarAgua, guardarPerfil, guardarPropios, guardarRegistros, guardarTema,
-  leerAgua, leerPerfil, leerPropios, leerRegistros, leerTema, type Agua, type DatosRestaurados,
+  guardarAgua, guardarPerfil, guardarPesos, guardarPropios, guardarRegistros, guardarSuplementos, guardarTema, guardarTomas,
+  leerAgua, leerPerfil, leerPesos, leerPropios, leerRegistros, leerSuplementos, leerTema, leerTomas,
+  type Agua, type DatosRestaurados,
 } from './lib/almacen';
 import { ALIMENTOS, CREADOS_POR_TI } from './datos/alimentos';
 import { calcularMeta } from './lib/calculos';
 import { hoyISO } from './lib/fechas';
 import { crearRegistro } from './lib/nutricion';
+import { listaPesos, ultimoPeso } from './lib/peso';
+import { alternarToma } from './lib/suplementos';
 import { colorBarraEstado } from './lib/pantalla';
 import { useCapa } from './lib/useCapa';
-import type { Alimento, Comida, Perfil, Registro, Tema } from './lib/tipos';
+import type { Alimento, Comida, Perfil, Pesos, Registro, Suplemento, Tema, Tomas } from './lib/tipos';
 import Bienvenida from './componentes/Bienvenida';
 import Hoy from './componentes/Hoy';
 import Progreso from './componentes/Progreso';
@@ -36,6 +39,9 @@ function Aplicacion() {
     leerPropios().map((a) => ({ ...a, categoria: CREADOS_POR_TI, propio: true })),
   );
   const [agua, setAgua] = useState<Agua>(leerAgua);
+  const [pesos, setPesos] = useState<Pesos>(leerPesos);
+  const [suplementos, setSuplementos] = useState<Suplemento[]>(leerSuplementos);
+  const [tomas, setTomas] = useState<Tomas>(leerTomas);
   const [tema, setTema] = useState<Tema>(leerTema);
   const [pestana, setPestana] = useState<Pestana>('hoy');
   const [fecha, setFecha] = useState(hoyISO);
@@ -89,6 +95,12 @@ function Aplicacion() {
       setPropios([]);
       guardarAgua({});
       setAgua({});
+      guardarPesos({});
+      setPesos({});
+      guardarSuplementos([]);
+      setSuplementos([]);
+      guardarTomas({});
+      setTomas({});
       // Al empezar de nuevo (o al restaurar una copia), la app vuelve a abrir en Hoy.
       setPestana('hoy');
       setFecha(hoyISO());
@@ -103,6 +115,63 @@ function Aplicacion() {
       else delete nueva[dia];
       guardarAgua(nueva);
       return nueva;
+    });
+  };
+
+  /** Al crear el perfil, su peso queda como el primer registro de peso. */
+  const crearPerfil = (p: Perfil) => {
+    cambiarPerfil(p);
+    anotarPeso(hoyISO(), p.pesoKg);
+  };
+
+  const actualizarPesos = (cambio: (p: Pesos) => Pesos) => {
+    setPesos((prev) => {
+      const nuevos = cambio(prev);
+      guardarPesos(nuevos);
+      return nuevos;
+    });
+  };
+  const anotarPeso = (dia: string, kg: number) => actualizarPesos((p) => ({ ...p, [dia]: kg }));
+  const borrarPeso = (dia: string) =>
+    actualizarPesos((p) => {
+      const nuevos = { ...p };
+      delete nuevos[dia];
+      return nuevos;
+    });
+
+  // El peso del perfil es siempre el último que se anotó: con él se calculan la meta y el agua.
+  useEffect(() => {
+    const ultimo = ultimoPeso(listaPesos(pesos), hoyISO());
+    if (perfil && ultimo && ultimo.kg !== perfil.pesoKg) {
+      const nuevo = { ...perfil, pesoKg: ultimo.kg };
+      guardarPerfil(nuevo);
+      setPerfil(nuevo);
+    }
+  }, [pesos, perfil]);
+
+  const actualizarSuplementos = (cambio: (s: Suplemento[]) => Suplemento[]) => {
+    setSuplementos((prev) => {
+      const nuevos = cambio(prev);
+      guardarSuplementos(nuevos);
+      return nuevos;
+    });
+  };
+  const guardarSuplemento = (s: Suplemento) =>
+    actualizarSuplementos((lista) => (lista.some((x) => x.id === s.id) ? lista.map((x) => (x.id === s.id ? s : x)) : [...lista, s]));
+  const quitarSuplemento = (s: Suplemento) => {
+    const posicion = suplementos.findIndex((x) => x.id === s.id);
+    actualizarSuplementos((lista) => lista.filter((x) => x.id !== s.id));
+    // Lo que ya se había marcado se queda guardado: si se deshace, vuelve con su racha.
+    avisar({
+      texto: `${s.nombre}: quitado de tus suplementos`,
+      deshacer: () => actualizarSuplementos((lista) => [...lista.slice(0, posicion), s, ...lista.slice(posicion)]),
+    });
+  };
+  const alternarSuplemento = (dia: string, id: string) => {
+    setTomas((prev) => {
+      const nuevas = alternarToma(prev, dia, id);
+      guardarTomas(nuevas);
+      return nuevas;
     });
   };
 
@@ -140,9 +209,12 @@ function Aplicacion() {
     setRegistros(d.registros);
     setPropios(d.alimentosPropios);
     setAgua(d.agua);
+    setPesos(d.pesos);
+    setSuplementos(d.suplementos);
+    setTomas(d.tomas);
   };
 
-  if (!perfil) return <Bienvenida alTerminar={cambiarPerfil} alRestaurar={restaurar} />;
+  if (!perfil) return <Bienvenida alTerminar={crearPerfil} alRestaurar={restaurar} />;
 
   const meta = calcularMeta(perfil);
   const alimentoDe = (r: Registro) => alimentos.find((a) => a.id === r.alimentoId);
@@ -158,17 +230,33 @@ function Aplicacion() {
             registros={registros}
             aguaMl={agua[fecha] ?? 0}
             alCambiarAgua={(ml) => cambiarAgua(fecha, ml)}
+            suplementos={suplementos}
+            tomas={tomas}
+            alAlternarSuplemento={(id) => alternarSuplemento(fecha, id)}
             alAgregar={setAgregarA}
             alEditar={setEditando}
             alCopiar={agregarRegistros}
             alQuitar={quitarRegistros}
           />
         )}
-        {pestana === 'progreso' && <Progreso perfil={perfil} registros={registros} alIrAHoy={() => setPestana('hoy')} />}
+        {pestana === 'progreso' && (
+          <Progreso
+            perfil={perfil}
+            registros={registros}
+            pesos={pesos}
+            alAnotarPeso={anotarPeso}
+            alBorrarPeso={borrarPeso}
+            alIrAHoy={() => setPestana('hoy')}
+          />
+        )}
         {pestana === 'ajustes' && (
           <Ajustes
             perfil={perfil}
             alCambiarPerfil={cambiarPerfil}
+            alAnotarPeso={(kg) => anotarPeso(hoyISO(), kg)}
+            suplementos={suplementos}
+            alGuardarSuplemento={guardarSuplemento}
+            alQuitarSuplemento={quitarSuplemento}
             propios={propios}
             alBorrarAlimento={borrarAlimento}
             alRestaurar={restaurar}

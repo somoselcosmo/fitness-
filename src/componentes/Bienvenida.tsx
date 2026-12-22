@@ -1,16 +1,16 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { aplicarRespaldo, contenidoCopia, leerRespaldo, type DatosRestaurados } from '../lib/almacen';
-import { calcularMeta, edad, AJUSTE_OBJETIVO, MINIMO_KCAL } from '../lib/calculos';
+import { ajusteObjetivo, calcularMeta, edad, MINIMO_KCAL } from '../lib/calculos';
 import { entero } from '../lib/formato';
 import { useCapa } from '../lib/useCapa';
-import type { Actividad, Objetivo, Perfil, Sexo } from '../lib/tipos';
+import type { Actividad, Objetivo, Perfil, Ritmo, Sexo } from '../lib/tipos';
 import Confirmar from './Confirmar';
 import Icono from './Icono';
 import { useAviso } from './aviso';
 import { RUTA_AGUACATE } from './MedidorAguacate';
 import {
-  ACTIVIDADES, AYUDA_EJERCICIO, EDAD_MINIMA, ListaOpciones, OBJETIVOS, OPCIONES_SEXO, PREGUNTA_EJERCICIO,
-  SelectorAltura, SelectorFecha, SelectorPeso, fechaPorDefecto,
+  ACTIVIDADES, AYUDA_EJERCICIO, EDAD_MINIMA, ListaOpciones, OBJETIVOS, OPCIONES_SEXO, PREGUNTA_EJERCICIO, PREGUNTA_RITMO,
+  SelectorAltura, SelectorFecha, SelectorPeso, fechaPorDefecto, opcionesRitmo,
 } from './selectores';
 
 interface Props {
@@ -27,10 +27,13 @@ type Borrador = {
   pesoKg: number;
   actividad?: Actividad;
   objetivo?: Objetivo;
+  ritmo?: Ritmo;
 };
 
-const PASOS = ['inicio', 'nombre', 'sexo', 'nacimiento', 'altura', 'peso', 'actividad', 'objetivo', 'resumen'] as const;
+const PASOS = ['inicio', 'nombre', 'sexo', 'nacimiento', 'altura', 'peso', 'actividad', 'objetivo', 'ritmo', 'resumen'] as const;
 type Paso = (typeof PASOS)[number];
+/** El paso del ritmo solo sale si se quiere subir de peso (va después del objetivo, así que los pasos de antes no se mueven). */
+const pasosPara = (objetivo?: Objetivo): readonly Paso[] => (objetivo === 'subir' ? PASOS : PASOS.filter((p) => p !== 'ritmo'));
 
 /** Valores de partida según el sexo, para que la rueda empiece cerca. */
 const INICIALES: Record<Sexo, { alturaCm: number; pesoKg: number }> = {
@@ -48,7 +51,8 @@ export default function Bienvenida({ alTerminar, alRestaurar }: Props) {
   const [atras, setAtras] = useState(false);
   const [b, setB] = useState<Borrador>({ nombre: '', nacimiento: fechaPorDefecto(), alturaCm: 168, pesoKg: 65 });
   const tocado = useRef({ altura: false, peso: false });
-  const actual: Paso = PASOS[paso];
+  const pasos = pasosPara(b.objetivo);
+  const actual: Paso = pasos[paso];
   const pasoRef = useRef(paso);
   pasoRef.current = paso;
 
@@ -72,12 +76,16 @@ export default function Bienvenida({ alTerminar, alRestaurar }: Props) {
     peso: true,
     actividad: !!b.actividad,
     objetivo: !!b.objetivo,
+    ritmo: !!b.ritmo,
     resumen: true,
   };
 
   const perfil: Perfil | null =
     b.sexo && b.actividad && b.objetivo
-      ? { nombre: b.nombre.trim(), sexo: b.sexo, nacimiento: b.nacimiento, alturaCm: b.alturaCm, pesoKg: b.pesoKg, actividad: b.actividad, objetivo: b.objetivo }
+      ? {
+          nombre: b.nombre.trim(), sexo: b.sexo, nacimiento: b.nacimiento, alturaCm: b.alturaCm, pesoKg: b.pesoKg,
+          actividad: b.actividad, objetivo: b.objetivo, ...(b.objetivo === 'subir' && { ritmo: b.ritmo ?? 'despacio' }),
+        }
       : null;
 
   const siguiente = (e?: FormEvent) => {
@@ -85,7 +93,7 @@ export default function Bienvenida({ alTerminar, alRestaurar }: Props) {
     if (!valido[actual]) return;
     if (actual === 'resumen' && perfil) return alTerminar(perfil);
     setAtras(false);
-    setPaso((p) => Math.min(p + 1, PASOS.length - 1));
+    setPaso((p) => Math.min(p + 1, pasos.length - 1));
   };
 
   /** Elegir una opción la marca y pasa solo al siguiente paso. */
@@ -139,10 +147,10 @@ export default function Bienvenida({ alTerminar, alRestaurar }: Props) {
             role="progressbar"
             aria-label="Avance del perfil"
             aria-valuemin={1}
-            aria-valuemax={PASOS.length - 1}
+            aria-valuemax={pasos.length - 1}
             aria-valuenow={paso}
           >
-            <div className="pasos-relleno" style={{ width: `${(paso / (PASOS.length - 1)) * 100}%` }} />
+            <div className="pasos-relleno" style={{ width: `${(paso / (pasos.length - 1)) * 100}%` }} />
           </div>
         </header>
       )}
@@ -229,6 +237,14 @@ export default function Bienvenida({ alTerminar, alRestaurar }: Props) {
           </>
         )}
 
+        {actual === 'ritmo' && perfil && (
+          <>
+            <h1>{PREGUNTA_RITMO}</h1>
+            <p className="ayuda">Lo puedes cambiar cuando quieras en Ajustes.</p>
+            <ListaOpciones opciones={opcionesRitmo(calcularMeta(perfil).gasto)} valor={b.ritmo} alElegir={(ritmo) => elegir({ ritmo })} />
+          </>
+        )}
+
         {actual === 'resumen' && perfil && <Resumen perfil={perfil} />}
       </div>
 
@@ -309,11 +325,12 @@ function Inicio() {
 
 function Resumen({ perfil }: { perfil: Perfil }) {
   const m = calcularMeta(perfil);
-  const ajuste = Math.round(Math.abs(AJUSTE_OBJETIVO[perfil.objetivo]) * 100);
+  const ajuste = Math.round(Math.abs(ajusteObjetivo(perfil.objetivo, perfil.ritmo)) * 100);
+  const deMas = entero(Math.round(Math.abs(m.calculadaKcal - m.gasto) / 10) * 10);
   const lineaObjetivo = {
     bajar: `Para bajar de peso, comes un ${ajuste} % menos.`,
     mantener: 'Para mantener tu peso, comes lo mismo que gastas.',
-    subir: `Para subir de peso, comes un ${ajuste} % más.`,
+    subir: `Para subir ${perfil.ritmo === 'rapido' ? 'más rápido' : 'despacio'}, comes un ${ajuste}\u00a0% más (unas ${deMas}\u00a0kcal).`,
   }[perfil.objetivo];
 
   return (

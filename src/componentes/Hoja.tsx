@@ -29,7 +29,9 @@ export default function Hoja({ titulo, subtitulo, alCerrar, children, pie }: Pro
       // Devolver el foco al botón que abrió la hoja, pero no a un campo de texto
       // (en el celular eso volvería a abrir el teclado).
       if (previo && !(previo instanceof HTMLInputElement) && !(previo instanceof HTMLTextAreaElement)) {
-        previo.focus?.({ preventScroll: true });
+        // Con el dedo no hace falta dibujar el marco del foco (sale después de escribir en un campo).
+        const tactil = window.matchMedia('(pointer: coarse)').matches;
+        previo.focus?.({ preventScroll: true, ...(tactil && { focusVisible: false }) });
       }
     };
   }, []);

@@ -1,8 +1,8 @@
 import { litros, VASO_ML, VASOS_A_MANO } from '../lib/agua';
-import { edad } from '../lib/calculos';
+import { AJUSTE_SUBIR, edad, kilosAlMes } from '../lib/calculos';
 import { aISO, diasDelMes, MESES } from '../lib/fechas';
-import { decimal } from '../lib/formato';
-import type { Actividad, Objetivo, Sexo } from '../lib/tipos';
+import { decimal, entero } from '../lib/formato';
+import type { Actividad, Objetivo, Ritmo, Sexo } from '../lib/tipos';
 import Rueda, { type OpcionRueda } from './Rueda';
 
 const rango = (desde: number, hasta: number) => Array.from({ length: hasta - desde + 1 }, (_, i) => desde + i);
@@ -122,6 +122,28 @@ export const OBJETIVOS: { valor: Objetivo; titulo: string; detalle: string }[] =
   { valor: 'mantener', titulo: 'Mantener mi peso', detalle: 'Comer lo mismo que gastas' },
   { valor: 'subir', titulo: 'Subir de peso', detalle: 'Comer un poco más de lo que gastas, para ganar peso y músculo' },
 ];
+
+export const PREGUNTA_RITMO = '¿Qué tan rápido quieres subir?';
+
+export const NOMBRE_RITMO: Record<Ritmo, string> = { despacio: 'Despacio', rapido: 'Más rápido' };
+
+/** Las dos opciones de ritmo, con las kcal de más y los kilos al mes según lo que gasta la persona. */
+export function opcionesRitmo(gastoKcal: number): { valor: Ritmo; titulo: string; detalle: string }[] {
+  return (['despacio', 'rapido'] as const).map((r) => {
+    const extra = Math.round((gastoKcal * AJUSTE_SUBIR[r]) / 10) * 10;
+    // Espacios que no se parten: el número y su unidad quedan en el mismo renglón.
+    const kilos = `${decimal(kilosAlMes(extra))}\u00a0kg`;
+    const kcal = `${entero(extra)}\u00a0kcal`;
+    return {
+      valor: r,
+      titulo: NOMBRE_RITMO[r],
+      detalle:
+        r === 'despacio'
+          ? `Unas ${kcal} más al día. Subes cerca de ${kilos} al mes, con menos grasa.`
+          : `Unas ${kcal} más al día. Subes cerca de ${kilos} al mes, pero también más grasa.`,
+    };
+  });
+}
 
 /** Lista de opciones grandes (una por renglón). */
 export function ListaOpciones<T extends string>({

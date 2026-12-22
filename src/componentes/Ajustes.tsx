@@ -4,18 +4,19 @@ import {
   aplicarRespaldo, contenidoCopia, crearRespaldo, guardarUltimaCopia, leerRespaldo, leerUltimaCopia,
   type DatosRestaurados,
 } from '../lib/almacen';
-import { AJUSTE_OBJETIVO, calcularMeta, edad } from '../lib/calculos';
+import { ajusteObjetivo, calcularMeta, edad } from '../lib/calculos';
 import { haceCuanto, hoyISO } from '../lib/fechas';
 import { decimal, entero } from '../lib/formato';
-import { nutrientesDe } from '../lib/nutricion';
-import type { Alimento, Perfil, Tema } from '../lib/tipos';
+import { nuevoId, nutrientesDe } from '../lib/nutricion';
+import { SUGERENCIAS } from '../lib/suplementos';
+import type { Alimento, Perfil, Suplemento, Tema } from '../lib/tipos';
 import Confirmar from './Confirmar';
 import Hoja from './Hoja';
 import Icono from './Icono';
 import { useAviso } from './aviso';
 import {
-  ACTIVIDADES, AYUDA_EJERCICIO, EDAD_MINIMA, ListaOpciones, OBJETIVOS, OPCIONES_SEXO, PREGUNTA_EJERCICIO, SelectorAltura,
-  SelectorFecha, SelectorPeso, SelectorVasos,
+  ACTIVIDADES, AYUDA_EJERCICIO, EDAD_MINIMA, ListaOpciones, NOMBRE_RITMO, OBJETIVOS, OPCIONES_SEXO, PREGUNTA_EJERCICIO,
+  PREGUNTA_RITMO, SelectorAltura, SelectorFecha, SelectorPeso, SelectorVasos, opcionesRitmo,
 } from './selectores';
 
 /** El logo de la app (sus íconos están en public/logos/). */
@@ -24,6 +25,11 @@ const LOGO = `${import.meta.env.BASE_URL}logos/clasico.svg`;
 interface Props {
   perfil: Perfil;
   alCambiarPerfil: (p: Perfil | null) => void;
+  /** Anota el peso de hoy (al cambiar el peso del perfil) */
+  alAnotarPeso: (kg: number) => void;
+  suplementos: Suplemento[];
+  alGuardarSuplemento: (s: Suplemento) => void;
+  alQuitarSuplemento: (s: Suplemento) => void;
   propios: Alimento[];
   alBorrarAlimento: (a: Alimento) => void;
   alRestaurar: (d: DatosRestaurados) => void;
@@ -31,12 +37,17 @@ interface Props {
   alCambiarTema: (t: Tema) => void;
 }
 
-type Campo = 'nombre' | 'sexo' | 'nacimiento' | 'altura' | 'peso' | 'actividad' | 'objetivo' | 'meta' | 'agua';
+type Campo = 'nombre' | 'sexo' | 'nacimiento' | 'altura' | 'peso' | 'actividad' | 'objetivo' | 'ritmo' | 'meta' | 'agua';
 
-export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlimento, alRestaurar, tema, alCambiarTema }: Props) {
+export default function Ajustes({
+  perfil, alCambiarPerfil, alAnotarPeso, suplementos, alGuardarSuplemento, alQuitarSuplemento, propios, alBorrarAlimento,
+  alRestaurar, tema, alCambiarTema,
+}: Props) {
   const avisar = useAviso();
   const [editando, setEditando] = useState<Campo | null>(null);
   const [viendoPropios, setViendoPropios] = useState(false);
+  /** El suplemento que se edita, o 'nuevo' para agregar uno */
+  const [editandoSuplemento, setEditandoSuplemento] = useState<Suplemento | 'nuevo' | null>(null);
   const [borrandoTodo, setBorrandoTodo] = useState(false);
   const [copiaPendiente, setCopiaPendiente] = useState<DatosRestaurados | null>(null);
   const [errorCopia, setErrorCopia] = useState('');
@@ -54,11 +65,15 @@ export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlim
     { campo: 'actividad', etiqueta: 'Ejercicio', valor: ACTIVIDADES.find((a) => a.valor === perfil.actividad)!.titulo },
     { campo: 'objetivo', etiqueta: 'Objetivo', valor: OBJETIVOS.find((o) => o.valor === perfil.objetivo)!.titulo },
   ];
+  // El ritmo solo tiene sentido si el objetivo es subir de peso.
+  if (perfil.objetivo === 'subir') filas.push({ campo: 'ritmo', etiqueta: 'Ritmo', valor: NOMBRE_RITMO[perfil.ritmo ?? 'despacio'] });
 
   const guardarCambio = (cambio: Partial<Perfil>) => {
     const nuevo = { ...perfil, ...cambio };
     const nuevaMeta = calcularMeta(nuevo).kcal;
     alCambiarPerfil(nuevo);
+    // Cambiar el peso es anotar el peso de hoy: así queda también en Progreso.
+    if (cambio.pesoKg !== undefined && cambio.pesoKg !== perfil.pesoKg) alAnotarPeso(cambio.pesoKg);
     setEditando(null);
     avisar({ texto: nuevaMeta !== meta.kcal ? `Guardado. Tu meta ahora es ${entero(nuevaMeta)} kcal` : 'Guardado' });
   };
@@ -97,7 +112,8 @@ export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlim
     }
   };
 
-  const ajuste = Math.round(AJUSTE_OBJETIVO[perfil.objetivo] * 100);
+  const ajuste = Math.round(ajusteObjetivo(perfil.objetivo, perfil.ritmo) * 100);
+  const motivo = perfil.objetivo === 'subir' ? `para subir ${perfil.ritmo === 'rapido' ? 'más rápido' : 'despacio'}` : 'por tu objetivo';
 
   return (
     <>
@@ -134,7 +150,7 @@ export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlim
           <p className="nota">
             {meta.manual
               ? `Pusiste esta meta a mano. La calculada para ti es ${entero(meta.calculadaKcal)} kcal.`
-              : `Gastas unas ${entero(meta.gasto)} kcal al día${ajuste ? ` y le ${ajuste > 0 ? 'sumamos' : 'restamos'} un ${Math.abs(ajuste)} % por tu objetivo` : ''}${meta.minimoAplicado ? '. La subimos al mínimo recomendado' : ''}.`}
+              : `Gastas unas ${entero(meta.gasto)} kcal al día${ajuste ? ` y le ${ajuste > 0 ? 'sumamos' : 'restamos'} un ${Math.abs(ajuste)} % ${motivo}` : ''}${meta.minimoAplicado ? '. La subimos al mínimo recomendado' : ''}.`}
           </p>
           <button className="boton-secundario" onClick={() => setEditando('meta')}>
             Cambiar la meta
@@ -157,6 +173,35 @@ export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlim
             </button>
           </li>
         </ul>
+      </section>
+
+      <section className="grupo" aria-labelledby="titulo-ajustes-suplementos">
+        <h2 id="titulo-ajustes-suplementos">Suplementos</h2>
+        <ul className="filas">
+          {suplementos.map((s) => (
+            <li key={s.id}>
+              <button className="fila" onClick={() => setEditandoSuplemento(s)}>
+                <Icono nombre="pastilla" tamano={20} />
+                <span className="fila-etiqueta">
+                  {s.nombre}
+                  {s.cantidad && <small>{s.cantidad}</small>}
+                </span>
+                <Icono nombre="adelante" tamano={18} />
+              </button>
+            </li>
+          ))}
+          <li>
+            <button className="fila" onClick={() => setEditandoSuplemento('nuevo')}>
+              <Icono nombre="mas" tamano={20} />
+              <span className="fila-etiqueta">Agregar un suplemento</span>
+            </button>
+          </li>
+        </ul>
+        <p className="nota">
+          {suplementos.length > 0
+            ? 'Salen al final de Hoy, después de las comidas, para marcarlos cada día.'
+            : 'Por ejemplo, la creatina. Sale al final de Hoy para marcarla cada día y ver cuántos días seguidos llevas.'}
+        </p>
       </section>
 
       <section className="grupo" aria-labelledby="titulo-apariencia">
@@ -236,6 +281,22 @@ export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlim
         <EditarMeta perfil={perfil} calculada={meta.calculadaKcal} alGuardar={guardarCambio} alCerrar={() => setEditando(null)} />
       )}
       {editando === 'agua' && <EditarAgua perfil={perfil} alGuardar={guardarMetaAgua} alCerrar={() => setEditando(null)} />}
+      {editandoSuplemento && (
+        <EditarSuplemento
+          suplemento={editandoSuplemento === 'nuevo' ? null : editandoSuplemento}
+          lista={suplementos}
+          alGuardar={(s) => {
+            alGuardarSuplemento(s);
+            setEditandoSuplemento(null);
+            avisar({ texto: editandoSuplemento === 'nuevo' ? `${s.nombre}: agregado. Sale al final de Hoy` : 'Guardado' });
+          }}
+          alQuitar={(s) => {
+            setEditandoSuplemento(null);
+            alQuitarSuplemento(s);
+          }}
+          alCerrar={() => setEditandoSuplemento(null)}
+        />
+      )}
 
       {viendoPropios && (
         <Hoja titulo="Alimentos creados por ti" alCerrar={() => setViendoPropios(false)}>
@@ -284,7 +345,7 @@ export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlim
       {borrandoTodo && (
         <Confirmar
           titulo="¿Borrar todo?"
-          texto="Se borran tu perfil, tu diario, el agua y los alimentos que creaste. Si quieres conservarlos, guarda una copia antes."
+          texto="Se borran tu perfil, tu diario, el agua, tus pesos, tus suplementos y los alimentos que creaste. Si quieres conservarlos, guarda una copia antes."
           accion="Borrar todo"
           peligro
           alConfirmar={() => {
@@ -306,6 +367,7 @@ const TITULOS: Record<Exclude<Campo, 'meta' | 'agua'>, string> = {
   peso: 'Peso',
   actividad: PREGUNTA_EJERCICIO,
   objetivo: '¿Qué quieres lograr?',
+  ritmo: PREGUNTA_RITMO,
 };
 
 function EditarCampo({
@@ -328,6 +390,7 @@ function EditarCampo({
       case 'peso': return { pesoKg: b.pesoKg };
       case 'actividad': return { actividad: b.actividad };
       case 'objetivo': return { objetivo: b.objetivo };
+      case 'ritmo': return { ritmo: b.ritmo ?? 'despacio' };
     }
   };
   const guardar = () => valido && alGuardar(cambio());
@@ -335,7 +398,9 @@ function EditarCampo({
   return (
     <Hoja
       titulo={TITULOS[campo]}
-      subtitulo={campo === 'actividad' ? AYUDA_EJERCICIO : undefined}
+      subtitulo={
+        campo === 'actividad' ? AYUDA_EJERCICIO : campo === 'peso' ? 'Queda anotado como tu peso de hoy en Progreso.' : undefined
+      }
       alCerrar={alCerrar}
       pie={
         <button className="boton-principal" disabled={!valido} onClick={guardar}>
@@ -371,6 +436,13 @@ function EditarCampo({
       )}
       {campo === 'objetivo' && (
         <ListaOpciones opciones={OBJETIVOS} valor={b.objetivo} alElegir={(objetivo) => setB({ ...b, objetivo })} />
+      )}
+      {campo === 'ritmo' && (
+        <ListaOpciones
+          opciones={opcionesRitmo(calcularMeta(perfil).gasto)}
+          valor={b.ritmo ?? 'despacio'}
+          alElegir={(ritmo) => setB({ ...b, ritmo })}
+        />
       )}
     </Hoja>
   );
@@ -467,6 +539,112 @@ function EditarAgua({
       />
       {propia && <SelectorVasos valor={ml} alCambiar={setMl} />}
       <p className="nota">Cada vaso es de 250 ml. Si entrenas o hace mucho calor, toma un poco más.</p>
+    </Hoja>
+  );
+}
+
+function EditarSuplemento({
+  suplemento, lista, alGuardar, alQuitar, alCerrar,
+}: {
+  /** null para agregar uno nuevo */
+  suplemento: Suplemento | null;
+  lista: Suplemento[];
+  alGuardar: (s: Suplemento) => void;
+  alQuitar: (s: Suplemento) => void;
+  alCerrar: () => void;
+}) {
+  const [nombre, setNombre] = useState(suplemento?.nombre ?? '');
+  const [cantidad, setCantidad] = useState(suplemento?.cantidad ?? '');
+  const [intento, setIntento] = useState(false);
+  const valido = nombre.trim().length > 0;
+  // Las ideas que todavía no están en la lista.
+  const ideas = SUGERENCIAS.filter((i) => !lista.some((s) => s.nombre.toLowerCase() === i.nombre.toLowerCase()));
+
+  const guardar = () => {
+    setIntento(true);
+    if (!valido) return;
+    alGuardar({ id: suplemento?.id ?? nuevoId(), nombre: nombre.trim(), ...(cantidad.trim() && { cantidad: cantidad.trim() }) });
+  };
+
+  return (
+    <Hoja
+      titulo={suplemento ? 'Cambiar suplemento' : 'Agregar un suplemento'}
+      alCerrar={alCerrar}
+      pie={
+        <button className="boton-principal" onClick={guardar}>
+          {suplemento ? 'Guardar' : 'Agregar'}
+        </button>
+      }
+    >
+      {!suplemento && ideas.length > 0 && (
+        <div className="chips envolver" role="group" aria-label="Ideas">
+          {ideas.map((i) => (
+            <button
+              key={i.nombre}
+              type="button"
+              className={`chip ${nombre === i.nombre ? 'activa' : ''}`}
+              aria-pressed={nombre === i.nombre}
+              onClick={() => {
+                setNombre(i.nombre);
+                setCantidad(i.cantidad);
+              }}
+            >
+              {i.nombre}
+            </button>
+          ))}
+        </div>
+      )}
+      <form
+        className="formulario"
+        onSubmit={(e) => {
+          e.preventDefault();
+          guardar();
+        }}
+        // "Siguiente" en el teclado pasa a la cantidad; en la cantidad, guarda.
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' || !(e.target instanceof HTMLInputElement)) return;
+          e.preventDefault();
+          const campos = [...e.currentTarget.querySelectorAll('input')];
+          const i = campos.indexOf(e.target);
+          if (i < campos.length - 1) campos[i + 1].focus();
+          else {
+            e.target.blur();
+            guardar();
+          }
+        }}
+      >
+        <label className="campo-etiqueta">
+          <span>Nombre</span>
+          <input
+            className="campo"
+            value={nombre}
+            maxLength={30}
+            enterKeyHint="next"
+            autoCapitalize="sentences"
+            placeholder="Ej. Creatina"
+            onChange={(e) => setNombre(e.target.value)}
+          />
+          {intento && !valido && <small className="error">Escribe el nombre del suplemento.</small>}
+        </label>
+        <label className="campo-etiqueta">
+          <span>Cuánto tomas (opcional)</span>
+          <input
+            className="campo"
+            value={cantidad}
+            maxLength={20}
+            enterKeyHint="done"
+            placeholder="Ej. 5 g, 1 cápsula"
+            onChange={(e) => setCantidad(e.target.value)}
+          />
+        </label>
+      </form>
+      <p className="nota">Los batidos de proteína tienen calorías: anótalos como comida en Hoy.</p>
+      {suplemento && (
+        <button className="boton-texto peligro" onClick={() => alQuitar(suplemento)}>
+          <Icono nombre="papelera" tamano={18} />
+          Quitar de la lista
+        </button>
+      )}
     </Hoja>
   );
 }

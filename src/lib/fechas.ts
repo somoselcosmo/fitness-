@@ -25,11 +25,17 @@ export const MESES = [
   'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre',
 ];
 export const INICIALES_DIA = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+const MESES_CORTOS = ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sep.', 'oct.', 'nov.', 'dic.'];
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 
 /** Días que tiene un mes (mes de 0 a 11). */
 export function diasDelMes(mes: number, anio: number): number {
   return new Date(anio, mes + 1, 0).getDate();
+}
+
+/** Días que hay de una fecha a otra (negativo si la segunda es antes). */
+export function diasEntre(desde: string, hasta: string): number {
+  return Math.round((deISO(hasta).getTime() - deISO(desde).getTime()) / 86400000);
 }
 
 /** Lunes de la semana de una fecha. */
@@ -55,6 +61,20 @@ export function mesYAnio(iso: string): string {
 export function fechaLarga(iso: string): string {
   const d = deISO(iso);
   return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]}`;
+}
+
+/** "1 dic." */
+export function fechaCorta(iso: string): string {
+  const d = deISO(iso);
+  return `${d.getDate()} ${MESES_CORTOS[d.getMonth()]}`;
+}
+
+/** "hoy", "ayer", "15 de diciembre" o, si es de otro año, "15 de diciembre de 2025". */
+export function fechaCercana(iso: string, hoy: string): string {
+  if (iso === hoy) return 'hoy';
+  if (iso === sumarDias(hoy, -1)) return 'ayer';
+  const d = deISO(iso);
+  return d.getFullYear() === deISO(hoy).getFullYear() ? `${d.getDate()} de ${MESES[d.getMonth()]}` : fechaCompleta(iso);
 }
 
 /** "1 de enero de 1998" */

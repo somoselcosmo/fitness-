@@ -1,6 +1,8 @@
 export type Sexo = 'hombre' | 'mujer';
 export type Actividad = 'sedentario' | 'ligero' | 'moderado' | 'activo' | 'muy_activo';
 export type Objetivo = 'bajar' | 'mantener' | 'subir';
+/** Qué tan rápido subir de peso */
+export type Ritmo = 'despacio' | 'rapido';
 export type Tema = 'sistema' | 'claro' | 'oscuro';
 
 export interface Perfil {
@@ -12,6 +14,8 @@ export interface Perfil {
   pesoKg: number;
   actividad: Actividad;
   objetivo: Objetivo;
+  /** Ritmo para subir de peso (solo cuenta si el objetivo es subir). Sin dato: despacio. */
+  ritmo?: Ritmo;
   /** Si la persona fija su meta a mano, se usa en vez del cálculo */
   metaManualKcal?: number;
   /** Meta de agua puesta a mano, en ml (si no, sale del peso) */
@@ -74,3 +78,17 @@ export interface Registro extends Nutrientes {
   cantidad: number;
   gramos: number;
 }
+
+/** Peso anotado cada día, en kg: { "2026-12-22": 78.5 }. */
+export type Pesos = Record<string, number>;
+
+/** Un suplemento de la lista de Hoy (creatina, vitaminas…). */
+export interface Suplemento {
+  id: string;
+  nombre: string;
+  /** Cuánto se toma, si se quiere anotar: "5 g", "1 cápsula" */
+  cantidad?: string;
+}
+
+/** Suplementos tomados cada día: { "2026-12-22": ["id de la creatina"] }. Los días sin nada no aparecen. */
+export type Tomas = Record<string, string[]>;

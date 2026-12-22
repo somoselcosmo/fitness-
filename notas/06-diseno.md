@@ -80,11 +80,12 @@ números grandes en la más gruesa.
 
 ## Pantallas
 1. **Bienvenida**: un paso por pregunta, barra de avance y botón fijo abajo.
-2. **Hoy**: semana para elegir el día, medidor aguacate, macros, agua y las comidas.
+2. **Hoy**: semana para elegir el día, medidor aguacate, macros, agua, las comidas y, al final, los suplementos.
 3. **Agregar alimento**: buscador, filtros (Todos, Recientes, Platos típicos y los demás grupos), agregar con un toque.
 4. **Detalle de alimento**: porciones caseras o gramos, cantidades rápidas y lo que aporta.
-5. **Progreso**: promedio, días anotados, racha, gráfica de 7 días y macros.
-6. **Ajustes**: perfil, meta, agua, apariencia, copias de seguridad.
+5. **Progreso**: peso con su gráfica y sus registros; debajo, lo que comes: promedio, días anotados, racha, gráfica de 7 días y macros.
+   La línea del peso va sin relleno porque su eje no empieza en 0 (el relleno exageraría los cambios).
+6. **Ajustes**: perfil, meta, agua, suplementos, apariencia, copias de seguridad.
 
 Navegación: barra inferior con *Hoy, Progreso y Ajustes*. Cada comida tiene su
 propio botón "+" (se probó un "+" flotante, pero tapaba las calorías al bajar).

@@ -16,7 +16,8 @@ Como todo es importante, lo hacemos por etapas para que la app sirva desde el pr
 - ✅ Objetivo: bajar grasa / mantener / ganar músculo.
 - ✅ Cálculo automático de calorías diarias (fórmula Mifflin-St Jeor + factor de actividad).
 - ✅ Reparto de macros (proteína, carbohidratos, grasas).
-- 🔜 Ritmo del objetivo (ej. -0,5 kg/semana) y fecha estimada.
+- ✅ Ritmo para subir de peso: despacio o más rápido (versión 0.6.0, ver [11-peso-ritmo-suplementos.md](11-peso-ritmo-suplementos.md)).
+- 🔜 Ritmo para bajar y fecha estimada.
 
 ## 2. Registro de comidas (diario)
 - ✅ Comidas del día: desayuno, almuerzo, cena, snacks.
@@ -40,14 +41,15 @@ Como todo es importante, lo hacemos por etapas para que la app sirva desde el pr
 - 🔜 Lista de compras a partir del plan.
 
 ## 5. Progreso
-- ✅ Registrar peso.
-- ✅ Gráfica de peso en el tiempo.
+- ✅ Registrar peso (versión 0.6.0).
+- ✅ Gráfica de peso en el tiempo (versión 0.6.0).
 - 🔜 Medidas corporales (cintura, cadera, etc.).
 - 🔜 Racha de días registrados.
 - 🔜 Resumen semanal.
 
 ## 6. Extras
 - ✅ Registro de agua (versión 0.5.0, ver [10-agua.md](10-agua.md)).
+- ✅ Lista de suplementos con días seguidos (versión 0.6.0, ver [11-peso-ritmo-suplementos.md](11-peso-ritmo-suplementos.md)).
 - 🔜 Recordatorios.
 - ❓ Ejercicio / pasos.
 - 🔜 Asistente con IA (descartado por ahora; quizás más adelante).

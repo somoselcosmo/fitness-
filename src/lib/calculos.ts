@@ -1,4 +1,4 @@
-import type { Actividad, Comida, Meta, Objetivo, Perfil, Sexo } from './tipos';
+import type { Actividad, Comida, Meta, Objetivo, Perfil, Ritmo, Sexo } from './tipos';
 
 export const FACTOR_ACTIVIDAD: Record<Actividad, number> = {
   sedentario: 1.2,
@@ -8,12 +8,28 @@ export const FACTOR_ACTIVIDAD: Record<Actividad, number> = {
   muy_activo: 1.9,
 };
 
-/** Cuánto se ajustan las calorías según el objetivo. */
-export const AJUSTE_OBJETIVO: Record<Objetivo, number> = {
-  bajar: -0.2,
-  mantener: 0,
-  subir: 0.1,
+/** Cuánto se ajustan las calorías para bajar de peso. */
+export const AJUSTE_BAJAR = -0.2;
+
+/** Cuánto se suben las calorías para subir de peso, según el ritmo. */
+export const AJUSTE_SUBIR: Record<Ritmo, number> = {
+  despacio: 0.1,
+  rapido: 0.2,
 };
+
+/** Ajuste de las calorías por el objetivo (y por el ritmo, al subir): 0,1 es un 10 % más. */
+export function ajusteObjetivo(objetivo: Objetivo, ritmo: Ritmo = 'despacio'): number {
+  if (objetivo === 'subir') return AJUSTE_SUBIR[ritmo];
+  return objetivo === 'bajar' ? AJUSTE_BAJAR : 0;
+}
+
+/** Más o menos cuántas kcal de más hacen falta para subir un kilo. */
+export const KCAL_POR_KILO = 7700;
+
+/** Kilos que se suben al mes comiendo esas kcal de más cada día, redondeado a medio kilo. Es solo una idea aproximada. */
+export function kilosAlMes(kcalDeMasAlDia: number): number {
+  return Math.max(0.5, Math.round(((kcalDeMasAlDia * 30) / KCAL_POR_KILO) * 2) / 2);
+}
 
 export const MINIMO_KCAL: Record<Sexo, number> = { hombre: 1500, mujer: 1200 };
 
@@ -58,7 +74,7 @@ export function macros(kcal: number, pesoKg: number) {
 export function calcularMeta(p: Perfil, hoy: Date = new Date()): Meta {
   const basal = tmb(p.sexo, p.pesoKg, p.alturaCm, edad(p.nacimiento, hoy));
   const gasto = basal * FACTOR_ACTIVIDAD[p.actividad];
-  const conAjuste = gasto * (1 + AJUSTE_OBJETIVO[p.objetivo]);
+  const conAjuste = gasto * (1 + ajusteObjetivo(p.objetivo, p.ritmo));
   const calculada = Math.max(MINIMO_KCAL[p.sexo], conAjuste);
   const kcal = Math.round(p.metaManualKcal ?? calculada);
   return {

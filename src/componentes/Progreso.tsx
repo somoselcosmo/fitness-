@@ -3,13 +3,17 @@ import { calcularMeta } from '../lib/calculos';
 import { deISO, fechaLarga, hoyISO, INICIALES_DIA, sumarDias } from '../lib/fechas';
 import { entero } from '../lib/formato';
 import { sumar } from '../lib/nutricion';
-import type { Perfil, Registro } from '../lib/tipos';
+import type { Perfil, Pesos, Registro } from '../lib/tipos';
 import BarraMacro from './BarraMacro';
 import Icono from './Icono';
+import TarjetaPeso from './Peso';
 
 interface Props {
   perfil: Perfil;
   registros: Registro[];
+  pesos: Pesos;
+  alAnotarPeso: (fecha: string, kg: number) => void;
+  alBorrarPeso: (fecha: string) => void;
   alIrAHoy: () => void;
 }
 
@@ -30,7 +34,7 @@ function escala(maximo: number) {
   return { tope, marcas };
 }
 
-export default function Progreso({ perfil, registros, alIrAHoy }: Props) {
+export default function Progreso({ perfil, registros, pesos, alAnotarPeso, alBorrarPeso, alIrAHoy }: Props) {
   const meta = calcularMeta(perfil);
   const hoy = hoyISO();
   const [elegido, setElegido] = useState<number | null>(null);
@@ -71,12 +75,20 @@ export default function Progreso({ perfil, registros, alIrAHoy }: Props) {
   const alto = (v: number) => `${(v / tope) * 100}%`;
   const diaElegido = elegido !== null ? dias[elegido] : null;
 
+  const encabezado = (
+    <>
+      <header className="encabezado">
+        <h1>Progreso</h1>
+      </header>
+      <TarjetaPeso perfil={perfil} pesos={pesos} alAnotar={alAnotarPeso} alBorrar={alBorrarPeso} />
+      <h2 className="seccion-titulo">Lo que comes</h2>
+    </>
+  );
+
   if (registros.length === 0) {
     return (
       <>
-        <header className="encabezado">
-          <h1>Progreso</h1>
-        </header>
+        {encabezado}
         <section className="vacio">
           <Icono nombre="progreso" />
           <p>Cuando anotes lo que comes, aquí verás tus últimos 7 días: calorías, macros y cuántos días seguidos llevas.</p>
@@ -90,9 +102,7 @@ export default function Progreso({ perfil, registros, alIrAHoy }: Props) {
 
   return (
     <>
-      <header className="encabezado">
-        <h1>Progreso</h1>
-      </header>
+      {encabezado}
 
       <section className="cifras" aria-label="Resumen de los últimos 7 días">
         <div className="cifra">
