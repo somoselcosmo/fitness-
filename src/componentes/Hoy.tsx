@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { metaAgua } from '../lib/agua';
 import { calcularMeta, REPARTO_COMIDAS } from '../lib/calculos';
 import { saludo, sumarDias } from '../lib/fechas';
 import { entero, textoPorcion } from '../lib/formato';
@@ -8,6 +9,7 @@ import Icono, { type NombreIcono } from './Icono';
 import MedidorAguacate from './MedidorAguacate';
 import TiraSemana from './TiraSemana';
 import BarraMacro from './BarraMacro';
+import TarjetaAgua from './Agua';
 import { useAviso } from './aviso';
 
 interface Props {
@@ -15,6 +17,9 @@ interface Props {
   fecha: string;
   alCambiarFecha: (f: string) => void;
   registros: Registro[];
+  /** Agua anotada en el día que se ve, en ml */
+  aguaMl: number;
+  alCambiarAgua: (ml: number) => void;
   alAgregar: (c: Comida) => void;
   alEditar: (r: Registro) => void;
   alCopiar: (r: Registro[]) => void;
@@ -28,7 +33,9 @@ const ICONO_COMIDA: Record<Comida, NombreIcono> = {
   snacks: 'manzana',
 };
 
-export default function Hoy({ perfil, fecha, alCambiarFecha, registros, alAgregar, alEditar, alCopiar, alQuitar }: Props) {
+export default function Hoy({
+  perfil, fecha, alCambiarFecha, registros, aguaMl, alCambiarAgua, alAgregar, alEditar, alCopiar, alQuitar,
+}: Props) {
   const avisar = useAviso();
   const meta = calcularMeta(perfil);
   const delDia = registros.filter((r) => r.fecha === fecha);
@@ -75,6 +82,8 @@ export default function Hoy({ perfil, fecha, alCambiarFecha, registros, alAgrega
           <BarraMacro nombre="Grasas" clase="grasa" valor={total.grasas} meta={meta.grasasG} />
         </div>
       </section>
+
+      <TarjetaAgua ml={aguaMl} metaMl={metaAgua(perfil).ml} alCambiar={alCambiarAgua} />
 
       <section className="comidas" aria-label="Comidas del día">
         {COMIDAS.map((c) => {

@@ -63,6 +63,17 @@ se anota la respuesta en [bitacora.md](bitacora.md) y se tacha aquí.
       ejercicio dos veces. Por ahora se propone no hacerlo.
     - Falta decidir: ¿qué ritmo para subir por defecto? ¿anotar el ejercicio o no?
 
+16. **Registro de agua**.
+    - ~~Anotar el agua~~ → hecho en la versión 0.5.0: tarjeta «Agua» en Hoy con
+      vasos de 250 ml (+ y −) y una meta de unos 35 ml por kilo de peso, que se
+      puede cambiar en Ajustes (ver [10-agua.md](10-agua.md)).
+    Ideas que siguen abiertas (sin programar):
+    - Escoger el **tamaño del vaso** o anotar una **botella** (por ejemplo, de 600 ml).
+    - Ver el agua en **Progreso**: promedio de la semana y días con la meta cumplida.
+    - **Recordatorio** para tomar agua. Necesita notificaciones, que en una app
+      web instalada son limitadas (sobre todo con la app cerrada).
+    - ¿Contar el café, los jugos o la aguapanela como agua? Por ahora no.
+
 ## Técnica (ver [04-tecnologia.md](04-tecnologia.md))
 10. ~~¿PWA o nativa?~~ → **App web instalable (PWA)**, publicada en **GitHub Pages**.
 11. ~~¿Dónde se guardan los datos?~~ → **En el teléfono**, con exportar/importar respaldo.

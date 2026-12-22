@@ -45,6 +45,10 @@
   --carbo: #B8860B;
   --grasa: #6A5BD1;
   --grafica: #5E8C31;
+  --agua: #1F7FB4;
+  --agua-suave: #E1EFF6;
+  --agua-pista: #D3E6F0;
+  --agua-texto: #1B6A97;
   --aviso-fondo: #23361A;
   --aviso-texto: #F3F6E6;
   --aviso-accion: #B9DD7E;
@@ -84,6 +88,10 @@
     --carbo: #BE8E14;
     --grasa: #8C86E8;
     --grafica: #7DB043;
+    --agua: #5CB3E3;
+    --agua-suave: #1C3240;
+    --agua-pista: #24404F;
+    --agua-texto: #8FCDEF;
     --aviso-fondo: #E6EFC9;
     --aviso-texto: #11170D;
     --aviso-accion: #3F6A1C;
@@ -123,6 +131,10 @@
   --carbo: #BE8E14;
   --grasa: #8C86E8;
   --grafica: #7DB043;
+  --agua: #5CB3E3;
+  --agua-suave: #1C3240;
+  --agua-pista: #24404F;
+  --agua-texto: #8FCDEF;
   --aviso-fondo: #E6EFC9;
   --aviso-texto: #11170D;
   --aviso-accion: #3F6A1C;
@@ -961,6 +973,69 @@ svg {
 .boton-mas:active {
   transform: scale(0.92);
   background: var(--principal-presionado);
+}
+
+/* Agua: misma forma que las comidas, con su azul y un trozo por vaso. */
+
+.agua-icono {
+  background: var(--agua-suave);
+  color: var(--agua-texto);
+}
+
+.agua .comida-titulo p > * {
+  white-space: nowrap;
+}
+
+.agua.cumplida .comida-titulo p strong {
+  color: var(--agua-texto);
+}
+
+.boton-menos {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--pulpa);
+  color: var(--principal-texto);
+  transition: transform 0.12s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.boton-menos:active:not(:disabled) {
+  transform: scale(0.92);
+  background: var(--pista);
+}
+
+.boton-menos:disabled,
+.boton-mas:disabled {
+  opacity: 0.4;
+}
+
+.agua .comida-cabeza {
+  gap: 10px;
+}
+
+.agua .comida-titulo {
+  margin-right: 2px;
+}
+
+.vasos {
+  display: flex;
+  gap: 4px;
+  margin-top: 14px;
+}
+
+.vasos span {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--agua-pista);
+  transition: background-color 0.25s ease;
+}
+
+.vasos span.lleno {
+  background: var(--agua);
 }
 
 .registros {

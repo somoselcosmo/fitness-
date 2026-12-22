@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  guardarPerfil, guardarPropios, guardarRegistros, guardarTema,
-  leerPerfil, leerPropios, leerRegistros, leerTema, type DatosRestaurados,
+  guardarAgua, guardarPerfil, guardarPropios, guardarRegistros, guardarTema,
+  leerAgua, leerPerfil, leerPropios, leerRegistros, leerTema, type Agua, type DatosRestaurados,
 } from './lib/almacen';
-import { ALIMENTOS } from './datos/alimentos';
+import { ALIMENTOS, CREADOS_POR_TI } from './datos/alimentos';
 import { calcularMeta } from './lib/calculos';
 import { hoyISO } from './lib/fechas';
 import { crearRegistro } from './lib/nutricion';
@@ -33,8 +33,9 @@ function Aplicacion() {
   const [perfil, setPerfil] = useState<Perfil | null>(leerPerfil);
   const [registros, setRegistros] = useState<Registro[]>(leerRegistros);
   const [propios, setPropios] = useState<Alimento[]>(() =>
-    leerPropios().map((a) => ({ ...a, categoria: 'Creados por ti', propio: true })),
+    leerPropios().map((a) => ({ ...a, categoria: CREADOS_POR_TI, propio: true })),
   );
+  const [agua, setAgua] = useState<Agua>(leerAgua);
   const [tema, setTema] = useState<Tema>(leerTema);
   const [pestana, setPestana] = useState<Pestana>('hoy');
   const [fecha, setFecha] = useState(hoyISO);
@@ -86,7 +87,23 @@ function Aplicacion() {
       setRegistros([]);
       guardarPropios([]);
       setPropios([]);
+      guardarAgua({});
+      setAgua({});
+      // Al empezar de nuevo (o al restaurar una copia), la app vuelve a abrir en Hoy.
+      setPestana('hoy');
+      setFecha(hoyISO());
     }
+  };
+
+  /** Pone el agua de un día (en ml); con 0 el día queda sin agua. */
+  const cambiarAgua = (dia: string, ml: number) => {
+    setAgua((prev) => {
+      const nueva = { ...prev };
+      if (ml > 0) nueva[dia] = ml;
+      else delete nueva[dia];
+      guardarAgua(nueva);
+      return nueva;
+    });
   };
 
   const actualizarRegistros = (cambio: (r: Registro[]) => Registro[]) => {
@@ -122,6 +139,7 @@ function Aplicacion() {
     setPerfil(d.perfil);
     setRegistros(d.registros);
     setPropios(d.alimentosPropios);
+    setAgua(d.agua);
   };
 
   if (!perfil) return <Bienvenida alTerminar={cambiarPerfil} alRestaurar={restaurar} />;
@@ -138,6 +156,8 @@ function Aplicacion() {
             fecha={fecha}
             alCambiarFecha={setFecha}
             registros={registros}
+            aguaMl={agua[fecha] ?? 0}
+            alCambiarAgua={(ml) => cambiarAgua(fecha, ml)}
             alAgregar={setAgregarA}
             alEditar={setEditando}
             alCopiar={agregarRegistros}

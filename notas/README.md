@@ -20,6 +20,7 @@ claras y las decisiones abiertas estén cerradas, pasamos a programar.
 | [07-etapa-1.md](07-etapa-1.md) | Detalle de la primera etapa: perfil, meta y pantalla Hoy |
 | [08-etapa-2.md](08-etapa-2.md) | Etapa 2: diario de comidas |
 | [09-pulido.md](09-pulido.md) | Pulido antes de publicar la etapa 2: teclado, ruedas, diseño nuevo, logo, filtros en Agregar |
+| [10-agua.md](10-agua.md) | Registro de agua: vasos en Hoy y meta de agua |
 | [bitacora.md](bitacora.md) | Registro de lo que vamos decidiendo, con fecha |
 | [logos/](logos/) | Dibujos de los logos Línea y Con hoja, por si se escoge uno como definitivo |
 

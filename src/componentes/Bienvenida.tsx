@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { aplicarRespaldo, leerRespaldo, type DatosRestaurados } from '../lib/almacen';
+import { aplicarRespaldo, contenidoCopia, leerRespaldo, type DatosRestaurados } from '../lib/almacen';
 import { calcularMeta, edad, AJUSTE_OBJETIVO, MINIMO_KCAL } from '../lib/calculos';
 import { entero } from '../lib/formato';
 import { useCapa } from '../lib/useCapa';
@@ -257,7 +257,7 @@ export default function Bienvenida({ alTerminar, alRestaurar }: Props) {
       {copia?.perfil && (
         <Confirmar
           titulo="¿Restaurar esta copia?"
-          texto={`Se cargan los datos de ${copia.perfil.nombre}: ${copia.registros.length} alimentos anotados y ${copia.alimentosPropios.length} creados por ti.`}
+          texto={`Se cargan los datos de ${copia.perfil.nombre}: ${contenidoCopia(copia)}.`}
           accion="Restaurar"
           alConfirmar={() => {
             aplicarRespaldo(copia);

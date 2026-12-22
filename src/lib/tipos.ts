@@ -14,6 +14,8 @@ export interface Perfil {
   objetivo: Objetivo;
   /** Si la persona fija su meta a mano, se usa en vez del cálculo */
   metaManualKcal?: number;
+  /** Meta de agua puesta a mano, en ml (si no, sale del peso) */
+  metaAguaMl?: number;
 }
 
 export interface Meta {

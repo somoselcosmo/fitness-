@@ -1,3 +1,4 @@
+import { litros, VASO_ML, VASOS_A_MANO } from '../lib/agua';
 import { edad } from '../lib/calculos';
 import { aISO, diasDelMes, MESES } from '../lib/fechas';
 import { decimal } from '../lib/formato';
@@ -75,6 +76,26 @@ export function SelectorPeso({ valor, alCambiar }: { valor: number; alCambiar: (
         <Rueda etiqueta="Décimas de kilo" ancho="22%" opciones={DECIMALES} valor={decimas} alCambiar={(dd) => alCambiar(kilos + dd / 10)} />
         <span className="ruedas-unidad">kg</span>
       </div>
+    </div>
+  );
+}
+
+/** Meta de agua en vasos de 250 ml (se guarda en ml). */
+export function SelectorVasos({ valor, alCambiar }: { valor: number; alCambiar: (ml: number) => void }) {
+  const vasos = Math.round(valor / VASO_ML);
+  return (
+    <div className="selector">
+      <div className="ruedas">
+        <Rueda
+          etiqueta="Vasos de agua al día"
+          ancho="34%"
+          opciones={numeros(VASOS_A_MANO.min, VASOS_A_MANO.max)}
+          valor={vasos}
+          alCambiar={(v) => alCambiar(v * VASO_ML)}
+        />
+        <span className="ruedas-unidad">vasos</span>
+      </div>
+      <p className="selector-nota">{litros(vasos * VASO_ML)} litros al día</p>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
+import { metaAgua, textoVasos, VASO_ML } from '../lib/agua';
 import {
-  aplicarRespaldo, crearRespaldo, guardarUltimaCopia, leerRespaldo, leerUltimaCopia,
+  aplicarRespaldo, contenidoCopia, crearRespaldo, guardarUltimaCopia, leerRespaldo, leerUltimaCopia,
   type DatosRestaurados,
 } from '../lib/almacen';
 import { AJUSTE_OBJETIVO, calcularMeta, edad } from '../lib/calculos';
@@ -14,7 +15,7 @@ import Icono from './Icono';
 import { useAviso } from './aviso';
 import {
   ACTIVIDADES, AYUDA_EJERCICIO, EDAD_MINIMA, ListaOpciones, OBJETIVOS, OPCIONES_SEXO, PREGUNTA_EJERCICIO, SelectorAltura,
-  SelectorFecha, SelectorPeso,
+  SelectorFecha, SelectorPeso, SelectorVasos,
 } from './selectores';
 
 /** El logo de la app (sus íconos están en public/logos/). */
@@ -30,7 +31,7 @@ interface Props {
   alCambiarTema: (t: Tema) => void;
 }
 
-type Campo = 'nombre' | 'sexo' | 'nacimiento' | 'altura' | 'peso' | 'actividad' | 'objetivo' | 'meta';
+type Campo = 'nombre' | 'sexo' | 'nacimiento' | 'altura' | 'peso' | 'actividad' | 'objetivo' | 'meta' | 'agua';
 
 export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlimento, alRestaurar, tema, alCambiarTema }: Props) {
   const avisar = useAviso();
@@ -42,6 +43,7 @@ export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlim
   const [ultimaCopia, setUltimaCopia] = useState(leerUltimaCopia);
   const archivo = useRef<HTMLInputElement>(null);
   const meta = calcularMeta(perfil);
+  const agua = metaAgua(perfil);
 
   const filas: { campo: Campo; etiqueta: string; valor: string }[] = [
     { campo: 'nombre', etiqueta: 'Nombre', valor: perfil.nombre },
@@ -59,6 +61,13 @@ export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlim
     alCambiarPerfil(nuevo);
     setEditando(null);
     avisar({ texto: nuevaMeta !== meta.kcal ? `Guardado. Tu meta ahora es ${entero(nuevaMeta)} kcal` : 'Guardado' });
+  };
+
+  const guardarMetaAgua = (ml: number | undefined) => {
+    const nuevo = { ...perfil, metaAguaMl: ml };
+    alCambiarPerfil(nuevo);
+    setEditando(null);
+    avisar({ texto: `Guardado. Tu meta de agua es ${Math.round(metaAgua(nuevo).ml / VASO_ML)} vasos` });
   };
 
   const exportar = () => {
@@ -133,6 +142,23 @@ export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlim
         </div>
       </section>
 
+      <section className="grupo" aria-labelledby="titulo-agua">
+        <h2 id="titulo-agua">Agua</h2>
+        <ul className="filas">
+          <li>
+            <button className="fila" onClick={() => setEditando('agua')}>
+              <Icono nombre="gota" tamano={20} />
+              <span className="fila-etiqueta">
+                Meta de agua
+                <small>{agua.manual ? 'La pusiste a mano' : 'Según tu peso'}</small>
+              </span>
+              <span className="fila-valor">{Math.round(agua.ml / VASO_ML)} vasos</span>
+              <Icono nombre="adelante" tamano={18} />
+            </button>
+          </li>
+        </ul>
+      </section>
+
       <section className="grupo" aria-labelledby="titulo-apariencia">
         <h2 id="titulo-apariencia">Apariencia</h2>
         <div className="segmentado" role="radiogroup" aria-labelledby="titulo-apariencia">
@@ -203,12 +229,13 @@ export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlim
         Borrar todo y empezar de nuevo
       </button>
 
-      {editando && editando !== 'meta' && (
+      {editando && editando !== 'meta' && editando !== 'agua' && (
         <EditarCampo campo={editando} perfil={perfil} alGuardar={guardarCambio} alCerrar={() => setEditando(null)} />
       )}
       {editando === 'meta' && (
         <EditarMeta perfil={perfil} calculada={meta.calculadaKcal} alGuardar={guardarCambio} alCerrar={() => setEditando(null)} />
       )}
+      {editando === 'agua' && <EditarAgua perfil={perfil} alGuardar={guardarMetaAgua} alCerrar={() => setEditando(null)} />}
 
       {viendoPropios && (
         <Hoja titulo="Alimentos creados por ti" alCerrar={() => setViendoPropios(false)}>
@@ -242,7 +269,7 @@ export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlim
           titulo="¿Restaurar esta copia?"
           texto={`Tus datos actuales se reemplazan por los de la copia${
             copiaPendiente.perfil ? ` de ${copiaPendiente.perfil.nombre}` : ''
-          }: ${copiaPendiente.registros.length} alimentos anotados y ${copiaPendiente.alimentosPropios.length} creados por ti.`}
+          }: ${contenidoCopia(copiaPendiente)}.`}
           accion="Restaurar"
           alConfirmar={() => {
             aplicarRespaldo(copiaPendiente);
@@ -257,7 +284,7 @@ export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlim
       {borrandoTodo && (
         <Confirmar
           titulo="¿Borrar todo?"
-          texto="Se borran tu perfil, tu diario y los alimentos que creaste. Si quieres conservarlos, guarda una copia antes."
+          texto="Se borran tu perfil, tu diario, el agua y los alimentos que creaste. Si quieres conservarlos, guarda una copia antes."
           accion="Borrar todo"
           peligro
           alConfirmar={() => {
@@ -271,7 +298,7 @@ export default function Ajustes({ perfil, alCambiarPerfil, propios, alBorrarAlim
   );
 }
 
-const TITULOS: Record<Exclude<Campo, 'meta'>, string> = {
+const TITULOS: Record<Exclude<Campo, 'meta' | 'agua'>, string> = {
   nombre: 'Tu nombre',
   sexo: 'Sexo',
   nacimiento: 'Fecha de nacimiento',
@@ -284,7 +311,7 @@ const TITULOS: Record<Exclude<Campo, 'meta'>, string> = {
 function EditarCampo({
   campo, perfil, alGuardar, alCerrar,
 }: {
-  campo: Exclude<Campo, 'meta'>;
+  campo: Exclude<Campo, 'meta' | 'agua'>;
   perfil: Perfil;
   alGuardar: (c: Partial<Perfil>) => void;
   alCerrar: () => void;
@@ -401,6 +428,45 @@ function EditarMeta({
         </label>
       )}
       <p className="nota">Los macros se reparten solos a partir de esta meta.</p>
+    </Hoja>
+  );
+}
+
+function EditarAgua({
+  perfil, alGuardar, alCerrar,
+}: {
+  perfil: Perfil;
+  alGuardar: (ml: number | undefined) => void;
+  alCerrar: () => void;
+}) {
+  const actual = metaAgua(perfil);
+  const [propia, setPropia] = useState(actual.manual);
+  const [ml, setMl] = useState(actual.ml);
+
+  return (
+    <Hoja
+      titulo="Tu meta de agua"
+      alCerrar={alCerrar}
+      pie={
+        <button className="boton-principal" onClick={() => alGuardar(propia ? ml : undefined)}>
+          Guardar
+        </button>
+      }
+    >
+      <ListaOpciones
+        opciones={[
+          {
+            valor: 'calculada',
+            titulo: `Según tu peso: ${textoVasos(actual.calculadaMl)}`,
+            detalle: 'Unos 35 ml por kilo. Se ajusta sola si cambias tu peso',
+          },
+          { valor: 'propia', titulo: 'Poner mi propia meta', detalle: 'Por ejemplo, la que te dio tu médico o tu nutricionista' },
+        ]}
+        valor={propia ? 'propia' : 'calculada'}
+        alElegir={(v) => setPropia(v === 'propia')}
+      />
+      {propia && <SelectorVasos valor={ml} alCambiar={setMl} />}
+      <p className="nota">Cada vaso es de 250 ml. Si entrenas o hace mucho calor, toma un poco más.</p>
     </Hoja>
   );
 }

@@ -47,7 +47,7 @@ Como todo es importante, lo hacemos por etapas para que la app sirva desde el pr
 - 🔜 Resumen semanal.
 
 ## 6. Extras
-- 🔜 Registro de agua.
+- ✅ Registro de agua (versión 0.5.0, ver [10-agua.md](10-agua.md)).
 - 🔜 Recordatorios.
 - ❓ Ejercicio / pasos.
 - 🔜 Asistente con IA (descartado por ahora; quizás más adelante).
